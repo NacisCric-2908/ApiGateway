@@ -2,8 +2,11 @@ import base64
 
 import jwt
 import pytest
+from fastapi.testclient import TestClient
+from pydantic import SecretStr, ValidationError
 
 from app import claves
+from app.main import crear_app
 from tests.conftest import SECRETO_ADMIN, SECRETO_MID
 
 FORM = {"grant_type": "client_credentials", "client_id": "mid-flota", "client_secret": SECRETO_MID}
@@ -20,7 +23,7 @@ def test_emite_un_token_con_las_credenciales_en_el_formulario(cliente_http):
     assert r.status_code == 200
     assert r.headers["cache-control"] == "no-store"
     cuerpo = r.json()
-    assert cuerpo["token_type"] == "Bearer" and cuerpo["expires_in"] == 900 and cuerpo["scope"] == "zonas:leer"
+    assert cuerpo["token_type"] == "Bearer" and cuerpo["expires_in"] == 300 and cuerpo["scope"] == "zonas:leer"
     assert cuerpo["access_token"].count(".") == 2
 
 
@@ -31,10 +34,10 @@ def test_el_token_se_verifica_con_el_jwks_publico_y_trae_los_reclamos_esperados(
     assert datos["iss"] == "rodar-gateway" and datos["aud"] == "rodar"
     assert datos["sub"] == datos["client_id"] == "mid-flota"
     assert datos["scope"] == "zonas:leer"
-    assert datos["exp"] - datos["iat"] == 900
+    assert datos["exp"] - datos["iat"] == 300
     assert datos["jti"]
     cabecera = jwt.get_unverified_header(token)
-    assert cabecera["alg"] == "RS256" and cabecera["kid"] == jwks["keys"][0]["kid"]  # KrakenD exige alg y kid
+    assert cabecera["alg"] == "RS256" and cabecera["kid"] == jwks["keys"][0]["kid"]
 
 
 def test_acepta_las_credenciales_por_http_basic(cliente_http):
@@ -104,3 +107,21 @@ def test_health_es_publico(cliente_http):
 
 def test_no_se_pueden_pedir_tokens_con_get(cliente_http):
     assert cliente_http.get("/token").status_code == 405
+
+
+def test_el_secreto_de_ingreso_no_reemplaza_las_credenciales_del_cliente(ajustes):
+    secreto = "secreto-de-ingreso-para-pruebas-rodar"
+    s = ajustes.model_copy(update={"token_ingress_secret": SecretStr(secreto)})
+    with TestClient(crear_app(s)) as cliente:
+        assert cliente.post("/token", data=FORM).status_code == 403
+        assert cliente.post("/token", data=FORM, headers={"X-Token-Ingress-Secret": "incorrecto"}).status_code == 403
+        cabecera = {"X-Token-Ingress-Secret": secreto}
+        assert cliente.post("/token", data=FORM, headers=cabecera).status_code == 200
+        assert cliente.post("/token", headers=cabecera).status_code == 401
+        assert cliente.get("/health").status_code == 200
+        assert cliente.get("/.well-known/jwks.json").status_code == 200
+
+
+def test_no_permite_configurar_secreto_de_ingreso_vacio(ajustes):
+    with pytest.raises(ValidationError):
+        type(ajustes)(**{**ajustes.model_dump(), "token_ingress_secret": ""})

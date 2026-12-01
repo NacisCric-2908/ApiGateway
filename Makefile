@@ -1,39 +1,33 @@
-# Atajos. Todo corre dentro de Docker: no hace falta instalar KrakenD, Python ni uv.
-.PHONY: setup up down logs test test-unidad test-e2e cliente claves docs
+.PHONY: setup up down logs test test-unidad test-apim cliente claves docs
 
-setup:    ## Genera .env (llaves y secretos) y credenciales-locales.json. No sobrescribe si ya existen
-	@if [ -f .env ]; then echo ".env ya existe: no se toca (use 'make setup-forzar' para regenerar todo)"; else \
-	docker compose run --rm --no-deps --user $$(id -u):$$(id -g) -v $(CURDIR):/salida tokens \
-	  python -m app.cli inicializar --catalogo /salida/clientes.catalogo.json \
+setup: ## Genera credenciales de desarrollo; nunca sobrescribe las existentes.
+	@if [ -f .env ]; then echo ".env ya existe: no se toca"; else \
+	docker compose run --rm --no-deps --build --user "$$(id -u):$$(id -g)" -v "$(CURDIR):/salida" tokens \
+	  python -m app.cli inicializar --solo-tokens --catalogo /salida/clientes.catalogo.json \
 	  --salida-env /salida/.env --salida-credenciales /salida/credenciales-locales.json; fi
 
-setup-forzar: ## Regenera .env y las credenciales (invalida los tokens y secretos anteriores)
-	docker compose run --rm --no-deps --user $$(id -u):$$(id -g) -v $(CURDIR):/salida tokens \
-	  python -m app.cli inicializar --catalogo /salida/clientes.catalogo.json \
-	  --salida-env /salida/.env --salida-credenciales /salida/credenciales-locales.json --forzar
+up: setup ## Solo levanta el emisor en localhost:8000.
+	docker compose up -d --build tokens
 
-up: setup ## Levanta tokens + gateway + los seis servicios simulados en http://localhost:8080
-	docker compose --profile simulado up -d --build
-
-down:     ## Detiene todo
-	docker compose --profile simulado --profile test down
+down:
+	docker compose down
 
 logs:
-	docker compose logs -f gateway tokens
+	docker compose logs -f tokens
 
-test: test-unidad test-e2e ## Todas las pruebas
+test: test-unidad test-apim
 
-test-unidad: ## Pruebas del servicio de tokens
-	docker compose --profile test-unit run --rm --build tokens-pruebas
+test-unidad:
+	docker compose --profile test run --rm --build tokens-pruebas
 
-test-e2e: setup ## Pruebas de extremo a extremo contra el gateway real y servicios simulados
-	docker compose --profile test run --rm --build pruebas; code=$$?; docker compose --profile test down >/dev/null 2>&1; exit $$code
+test-apim:
+	python3 -m unittest discover -s apim/tests
 
-cliente:  ## Crea un cliente nuevo: make cliente ID=mid-nuevo ALCANCES=zonas:leer,viajes:leer
-	docker compose run --rm --no-deps tokens python -m app.cli cliente $(ID) --alcances $(ALCANCES)
+cliente:
+	docker compose run --rm --no-deps --build tokens python -m app.cli cliente "$(ID)" --alcances "$(ALCANCES)"
 
-claves:   ## Genera un par de llaves nuevo (para rotarlas)
-	docker compose run --rm --no-deps tokens python -m app.cli claves
+claves: ## Imprime también la llave privada. No ejecutar en terminales/logs compartidos.
+	docker compose run --rm --no-deps --build tokens python -m app.cli claves
 
-docs:     ## Regenera docs/rutas.md y la colección de Postman desde el catálogo de rutas
-	docker run --rm --user $$(id -u):$$(id -g) -v $(CURDIR):/work -w /work python:3.12-slim python scripts/generar_docs.py
+docs:
+	python3 scripts/generar_docs.py

@@ -11,6 +11,6 @@
 - [ ] No
 - [ ] Sí: sube la versión mayor y hay que avisar a los demás grupos antes de fusionar
 
-<!-- Los PR van a `develop`. `main` solo recibe versiones (release) y dispara el despliegue a Azure. -->
+<!-- La fusión del PR a `main` prepara la imagen. La publicación en ACR y el despliegue en Azure son manuales. -->
 
 <!-- Si cambió rutas.json o el catálogo de clientes: ejecute `make docs` y suba docs/rutas.md y la colección de Postman. -->

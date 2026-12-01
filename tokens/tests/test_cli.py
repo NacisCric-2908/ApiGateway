@@ -1,6 +1,7 @@
 import json
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -13,8 +14,11 @@ CATALOGO = [
 ]
 
 
-def _cli(*args, cwd):
-    return subprocess.run([sys.executable, "-m", "app.cli", *args], capture_output=True, text=True, cwd=cwd, env={"PYTHONPATH": "/srv"})
+def _cli(*args, cwd, **env):
+    return subprocess.run(
+        [sys.executable, "-m", "app.cli", *args], capture_output=True, text=True, cwd=cwd,
+        env={"PYTHONPATH": str(Path(__file__).resolve().parents[1]), **env},
+    )
 
 
 def _env(texto: str) -> dict:
@@ -38,7 +42,7 @@ def test_inicializar_genera_un_env_coherente_con_las_credenciales(catalogo):
     assert registro.autenticar("demo", creds["clientes"]["demo"]).alcances == {"recomendaciones:leer", "alertas:leer"}
     assert registro.autenticar("mid-flota", creds["clientes"]["demo"]) is None
 
-    # el JWKS de KrakenD corresponde a la llave privada del servicio de tokens
+    # El JWKS corresponde a la llave privada del servicio de tokens.
     jwks = json.loads(env["JWKS_JSON"].strip("'"))
     assert jwks == {"keys": [claves.a_jwk(claves.cargar_privada(env["JWT_PRIVATE_KEY_B64"]).public_key())]}
 
@@ -69,3 +73,19 @@ def test_cliente_muestra_el_secreto_una_vez_y_una_entrada_con_hash(tmp_path):
     entrada = json.loads(salida["ENTRADA"])
     assert entrada["alcances"] == ["a:leer", "b:leer"] and secreto not in salida["ENTRADA"]
     assert clientes.verificar_secreto(secreto, entrada["secret_hash"])
+
+
+def test_inicializacion_apim_y_verificacion_publica(catalogo):
+    r = _cli("inicializar", "--catalogo", "catalogo.json", "--solo-tokens", "--secreto-ingreso", "--salida-jwks",
+             "jwks.json", cwd=catalogo)
+    assert r.returncode == 0, r.stderr
+    env = _env((catalogo / ".env").read_text())
+    assert set(env) == {"JWT_PRIVATE_KEY_B64", "JWKS_JSON", "CLIENTES_JSON", "TOKEN_INGRESS_SECRET"}
+    assert len(env["TOKEN_INGRESS_SECRET"]) >= 32
+    assert set(json.loads((catalogo / "credenciales-locales.json").read_text())) == {"clientes"}
+
+    resultado = _cli("jwks", cwd=catalogo, JWT_PRIVATE_KEY_B64=env["JWT_PRIVATE_KEY_B64"])
+    assert resultado.returncode == 0, resultado.stderr
+    assert resultado.stdout == (catalogo / "jwks.json").read_text()
+    assert env["JWT_PRIVATE_KEY_B64"] not in resultado.stdout
+    assert _cli("jwks", cwd=catalogo, JWT_PRIVATE_KEY_B64="no-es-una-llave").returncode != 0

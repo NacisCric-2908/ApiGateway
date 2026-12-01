@@ -14,11 +14,13 @@ def _b64url(n: int) -> str:
 
 def cargar_privada(b64: str) -> rsa.RSAPrivateKey:
     try:
-        clave = serialization.load_pem_private_key(base64.b64decode(b64), password=None)
+        clave = serialization.load_pem_private_key(base64.b64decode(b64, validate=True), password=None)
     except Exception as e:  # PEM inválido, base64 inválido, llave con clave...
         raise ValueError("JWT_PRIVATE_KEY_B64 no es una llave privada PEM válida (en base64)") from e
     if not isinstance(clave, rsa.RSAPrivateKey):
         raise ValueError("La llave debe ser RSA")
+    if clave.key_size < 2048:
+        raise ValueError("La llave RSA debe tener al menos 2048 bits")
     return clave
 
 

@@ -17,9 +17,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Generar secretos de prueba
-        run: make setup
-      - name: Pruebas (tokens y recorrido completo por el gateway)
+      - name: Pruebas (emisor y plantillas de APIM)
         run: make test
 
   infra:

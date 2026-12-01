@@ -7,11 +7,11 @@
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://localhost:8080"
+      "value": "https://tu-apim.azure-api.net"
     },
     {
       "key": "clientId",
-      "value": "administrador"
+      "value": "mid-viajes"
     },
     {
       "key": "clientSecret",
@@ -32,7 +32,7 @@
             "type": "text/javascript",
             "exec": [
               "const r = pm.response.json();",
-              "if (r.access_token) { pm.collectionVariables.set('token', r.access_token); }",
+              "if (r.access_token) { pm.collectionVariables.set('token', r.access_token); } else { pm.collectionVariables.unset('token'); }",
               "pm.test('token emitido', () => pm.expect(r.access_token).to.be.a('string'));"
             ]
           }

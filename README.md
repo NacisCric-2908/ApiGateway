@@ -1,55 +1,36 @@
-# Gateway Rodar (KrakenD + servicio de tokens)
+# Gateway Rodar: Azure API Management + emisor de tokens
 
-Puerta de entrada de las APIs del clúster **Rodar** (scooters y bicicletas compartidas, Bogotá): emite tokens de acceso, los valida, comprueba el alcance de cada ruta, limita las peticiones y reenvía al servicio de cada grupo (Flota, Viajes y zonas, Cuentas).
+**Azure API Management (APIM) es el único gateway.** Este repositorio despliega únicamente el emisor FastAPI `rodar-tokens` en Azure Container Apps. Las APIs CRUD/MID y la instancia de APIM son recursos existentes; no se crean ni se alteran automáticamente.
 
+```text
+POST /token                 Cliente ─► APIM ─► rodar-tokens
+GET /flota/vehiculos        Cliente ─► APIM ─► Flota CRUD
+                                     valida JWT y alcance
 ```
-cliente ──Bearer──► rodar-gateway (KrakenD) ──X-Gateway-Secret──► CRUD / MID de cada grupo
-   │                      │ valida el JWT (RS256) con las llaves públicas
-   └─POST /token─────────►│──► rodar-tokens (OAuth2 client credentials, firma con la llave privada)
-```
 
-**Repositorio público: aquí no hay secretos.** Las llaves y contraseñas se generan al configurar (`make setup` en local, `scripts/03-secretos-produccion.sh` para Azure) y viven fuera de git.
+- [Desplegar en Azure paso a paso, sin Azure CLI](docs/despliegue-azure.md)
+- [Consumir la API](docs/consumo.md) · [Rutas y permisos](docs/rutas.md) · [Postman](docs/rodar-gateway.postman_collection.json)
+- [Administrar clientes y rotar llaves](docs/operacion.md)
 
-## Quiero…
-
-| Quiero… | Vaya a |
-| --- | --- |
-| **Usar las APIs** (soy de otro equipo) | [docs/consumo.md](docs/consumo.md) · [rutas](docs/rutas.md) · [Postman](docs/rodar-gateway.postman_collection.json) |
-| **Ver qué es y quién lo lleva** | [GATEWAY.md](GATEWAY.md) |
-| **Mantenerlo** (clientes, rutas, llaves) | [docs/operacion.md](docs/operacion.md) |
-| **Desplegarlo en Azure** | [docs/despliegue-azure.md](docs/despliegue-azure.md) y la guía de ApiFlota |
-| **Probarlo en mi computador** | abajo |
-
-## Probar en local (solo Docker)
+## Probar en local
 
 ```bash
-make up        # genera .env con llaves y secretos (la primera vez) y levanta tokens + gateway + 6 servicios simulados
-# El gateway queda en http://localhost:8080. Las credenciales de prueba están en credenciales-locales.json
-TOKEN=$(curl -s -X POST localhost:8080/token -d grant_type=client_credentials \
-  -d client_id=administrador -d client_secret=<de credenciales-locales.json> | python3 -c "import sys,json;print(json.load(sys.stdin)['access_token'])")
-curl -H "Authorization: Bearer $TOKEN" "localhost:8080/flota/vehiculos"   # lo contesta el servicio simulado
-make test      # 30 pruebas del servicio de tokens + 168 de recorrido completo por el gateway
+make up                   # o make setup && docker compose up -d --build tokens
+curl -fsS http://localhost:8000/health
+curl -fsS http://localhost:8000/.well-known/jwks.json
+make test                 # Docker para el emisor; Python 3 para las plantillas APIM
 make down
 ```
 
-Para probarlo con los servicios **reales** de Flota, defina en `.env` `FLOTA_CRUD_URL`/`FLOTA_MID_URL` (y sus `*_SECRET`) apuntando a ellos.
+`make setup` genera `.env` y `credenciales-locales.json` para desarrollo; no los subas a Git. `make up` no levanta APIM ni APIs de negocio. Si no tienes `make`, las pruebas se ejecutan con `docker compose --profile test run --rm --build tokens-pruebas` y `python3 -m unittest discover -s apim/tests`.
 
-## Estructura
-
-| Ruta | Qué es |
+| Ubicación | Responsabilidad |
 | --- | --- |
-| `gateway/` | KrakenD: plantilla (`krakend.tmpl`), catálogo de rutas, servicios y límites (`settings/`), arranque |
-| `tokens/` | Servicio de tokens (FastAPI, uv) y sus pruebas |
-| `simuladores/` | Los seis servicios de atrás, simulados, para desarrollo y pruebas |
-| `pruebas/` | Pruebas de recorrido completo (un caso por cada ruta del catálogo, matriz 401/403, tokens falsificados/vencidos) |
-| `clientes.catalogo.json` | Las cuentas (quién puede qué). Sin secretos |
-| `infra/`, `scripts/`, `.github/` | Despliegue en Azure (Bicep), secretos de producción, CI/CD |
-| `docs/` | Documentación |
+| [`tokens/`](tokens/) | Registro de clientes, generación RSA, emisión JWT y pruebas. |
+| [`clientes.catalogo.json`](clientes.catalogo.json) | Clientes y permisos previstos, sin credenciales. |
+| [`apim/`](apim/) | Plantillas XML y generador de políticas desde el catálogo de rutas. |
+| [`gateway/settings/`](gateway/settings/) | Catálogos de rutas, servicios y límites del diseño original. |
+| [`infra/app.bicep`](infra/app.bicep) | Plantilla opcional que solo crea/actualiza `rodar-tokens`. |
+| [`.github/workflows/cd.yml`](.github/workflows/cd.yml) | Prepara la imagen en una fusión a `main`; ACR y Azure se operan manualmente. |
 
-## Comandos
-
-`make up | down | logs | test | setup | docs | cliente ID=… ALCANCES=… | claves`. `make docs` regenera `docs/rutas.md` y la colección de Postman desde el catálogo.
-
-## Flujo de trabajo
-
-`feature/*` → pull request a `develop` (CI verde) → pull request de `develop` a `main` (despliega a Azure). Commits pequeños en español (Conventional Commits).
+Los archivos de KrakenD, `docker-compose.krakend.yml`, `simuladores/` y `pruebas/` se conservan como referencia histórica. No los construye ni ejecuta el flujo de APIM. `make docs` regenera el catálogo Markdown y la colección de Postman.

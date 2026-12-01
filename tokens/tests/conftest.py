@@ -26,7 +26,7 @@ def ajustes(par):
             "alcances": ["vehiculos:leer", "vehiculos:escribir", "zonas:leer"],
         },
     ]
-    return Settings(jwt_private_key_b64=par[0], clientes_json=json.dumps(registro), token_ttl_s=900)
+    return Settings(jwt_private_key_b64=par[0], clientes_json=json.dumps(registro))
 
 
 @pytest.fixture

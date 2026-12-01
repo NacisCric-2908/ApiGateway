@@ -43,8 +43,9 @@ def sustituir(ruta: str) -> str:
 def md() -> str:
     L = ["# Rutas, alcances y clientes del gateway", "",
          "> Generado por `make docs` desde `gateway/settings/rutas.json` y `clientes.catalogo.json`. **No editar a mano.**", "",
-         "Todas las rutas (salvo `/token`, `/.well-known/jwks.json` y `/health`) exigen `Authorization: Bearer <token>` con el "
-         "alcance indicado. Ver [consumo.md](consumo.md) para pedir el token.", ""]
+         "Contrato de referencia para APIM: la disponibilidad y los prefijos dependen de las APIs desplegadas. "
+         "Las rutas de negocio requieren `Authorization: Bearer <token>` con el alcance indicado. "
+         "Ver [consumo.md](consumo.md) para pedir el token.", ""]
     por_servicio: OrderedDict[str, list] = OrderedDict()
     for r in rutas:
         por_servicio.setdefault(r["servicio"], []).append(r)
@@ -92,7 +93,7 @@ def postman() -> dict:
         "name": "Pedir token (ejecute esta primero)",
         "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
             "const r = pm.response.json();",
-            "if (r.access_token) { pm.collectionVariables.set('token', r.access_token); }",
+            "if (r.access_token) { pm.collectionVariables.set('token', r.access_token); } else { pm.collectionVariables.unset('token'); }",
             "pm.test('token emitido', () => pm.expect(r.access_token).to.be.a('string'));"]}}],
         "request": {
             "method": "POST", "header": [],
@@ -107,7 +108,7 @@ def postman() -> dict:
     return {
         "info": {"name": "Gateway Rodar", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
                  "description": "Generada por make docs desde rutas.json. Ponga baseUrl, clientId y clientSecret y ejecute primero «Pedir token»."},
-        "variable": [{"key": "baseUrl", "value": "http://localhost:8080"}, {"key": "clientId", "value": "administrador"},
+         "variable": [{"key": "baseUrl", "value": "https://tu-apim.azure-api.net"}, {"key": "clientId", "value": "mid-viajes"},
                      {"key": "clientSecret", "value": ""}, {"key": "token", "value": ""}],
         "item": [token] + [{"name": n, "item": items} for n, items in carpetas.items()],
     }

@@ -12,7 +12,7 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 COPY app ./app
 
-# Pruebas: docker compose --profile test run --rm tokens-pruebas
+# Pruebas: make test-unidad
 FROM base AS test
 RUN uv sync --frozen --no-install-project
 COPY pytest.ini ./

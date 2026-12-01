@@ -2,6 +2,7 @@
 
 import base64
 import binascii
+import hmac
 import logging
 from contextlib import asynccontextmanager
 from typing import Annotated
@@ -59,11 +60,17 @@ def crear_app(settings: Settings | None = None) -> FastAPI:
         client_secret: Annotated[str | None, Form()] = None,
         scope: Annotated[str | None, Form()] = None,
     ):
+        s: Settings = request.app.state.s
+        if s.token_ingress_secret is not None:
+            recibido = request.headers.get("X-Token-Ingress-Secret", "").encode()
+            esperado = s.token_ingress_secret.get_secret_value().encode()
+            if not hmac.compare_digest(recibido, esperado):
+                return _error(403, "access_denied", "Solicite el token a través del gateway.")
+
         # Las credenciales pueden venir en la cabecera Authorization: Basic (lo que usan por defecto muchas
         # librerías, como Spring) o en el formulario (lo que usa el MID de Flota). Se aceptan las dos.
         basic = _credenciales_basic(request.headers.get("authorization"))
         id_cliente, secreto = basic if basic else (client_id, client_secret)
-        s: Settings = request.app.state.s
         if not id_cliente or secreto is None:
             return _error(401, "invalid_client", "Faltan las credenciales del cliente.", {"WWW-Authenticate": 'Basic realm="rodar"'})
 

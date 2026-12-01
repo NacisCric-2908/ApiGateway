@@ -2,7 +2,7 @@
 
 > Generado por `make docs` desde `gateway/settings/rutas.json` y `clientes.catalogo.json`. **No editar a mano.**
 
-Todas las rutas (salvo `/token`, `/.well-known/jwks.json` y `/health`) exigen `Authorization: Bearer <token>` con el alcance indicado. Ver [consumo.md](consumo.md) para pedir el token.
+Contrato de referencia para APIM: la disponibilidad y los prefijos dependen de las APIs desplegadas. Las rutas de negocio requieren `Authorization: Bearer <token>` con el alcance indicado. Ver [consumo.md](consumo.md) para pedir el token.
 
 ## CRUD de Flota (vehículos y localidades)
 

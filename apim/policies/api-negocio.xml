@@ -1,0 +1,16 @@
+<policies>
+    <inbound>
+        <base />
+        <include-fragment fragment-id="validar-jwt-rodar" />
+        <!-- Conservar aquí el backend y la inyección de X-Gateway-Secret existentes. -->
+    </inbound>
+    <backend>
+        <base />
+    </backend>
+    <outbound>
+        <base />
+    </outbound>
+    <on-error>
+        <base />
+    </on-error>
+</policies>
