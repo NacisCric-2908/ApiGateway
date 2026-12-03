@@ -1,0 +1,1253 @@
+{
+  "info": {
+    "name": "Rodar · clúster completo (Azure)",
+    "_postman_id": "6a1e0d2c-rodar-cluster-0001",
+    "description": "Colección del clúster Rodar contra el gateway de Azure (API Management). No pide token.\n\nCarpetas 0 a 3: solo lectura, se pueden correr cuando quiera.\nCarpeta 4: la demostración del X1; CAMBIA DATOS REALES.\n\nGuía: docs/cluster/3-PROBAR-CON-POSTMAN-Y-CURL.md del repositorio ApiGateway.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "0. ¿Está vivo cada servicio?",
+      "item": [
+        {
+          "name": "CRUD Flota /health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/flota/health",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "flota",
+                "health"
+              ]
+            },
+            "description": "¿Está vivo CRUD Flota? Si tarda 10-25 s es un arranque en frío (normal)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "MID Flota /health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/flota-mid/health",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "flota-mid",
+                "health"
+              ]
+            },
+            "description": "¿Está vivo MID Flota? Si tarda 10-25 s es un arranque en frío (normal)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CRUD Viajes /health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/viajes/health",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "viajes",
+                "health"
+              ]
+            },
+            "description": "¿Está vivo CRUD Viajes? Si tarda 10-25 s es un arranque en frío (normal)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CRUD Cuentas /health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/cuentas/health",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "cuentas",
+                "health"
+              ]
+            },
+            "description": "¿Está vivo CRUD Cuentas? Si tarda 10-25 s es un arranque en frío (normal)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "MID Viajes (cuando Jan lo publique) /health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/viajes-mid/health",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "viajes-mid",
+                "health"
+              ]
+            },
+            "description": "¿Está vivo MID Viajes (cuando Jan lo publique)? Si tarda 10-25 s es un arranque en frío (normal)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "1. Flota (solo lectura)",
+      "item": [
+        {
+          "name": "Vehículos disponibles cerca de un punto",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/flota/vehiculos?lat={{lat}}&lng={{lng}}&radioMetros=300&estado=disponible",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "flota",
+                "vehiculos"
+              ],
+              "query": [
+                {
+                  "key": "lat",
+                  "value": "{{lat}}"
+                },
+                {
+                  "key": "lng",
+                  "value": "{{lng}}"
+                },
+                {
+                  "key": "radioMetros",
+                  "value": "300"
+                },
+                {
+                  "key": "estado",
+                  "value": "disponible"
+                }
+              ]
+            },
+            "description": "Del más cercano al más lejano, con distanciaMetros."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Un vehículo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/flota/vehiculos/{{vehiculo}}",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "flota",
+                "vehiculos",
+                "{{vehiculo}}"
+              ]
+            },
+            "description": "Detalle: batería, estado, ubicación [lng, lat], localidad."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "¿En qué localidad está un punto?",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/flota/localidades/verificar?lat={{lat}}&lng={{lng}}",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "flota",
+                "localidades",
+                "verificar"
+              ],
+              "query": [
+                {
+                  "key": "lat",
+                  "value": "{{lat}}"
+                },
+                {
+                  "key": "lng",
+                  "value": "{{lng}}"
+                }
+              ]
+            },
+            "description": "Flota solo acepta puntos dentro de Bogotá."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Está en Bogotá\", () => pm.expect(pm.response.json().dentroDeBogota).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Clima donde está el vehículo (Open-Meteo)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/flota/vehiculos/{{vehiculo}}/clima",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "flota",
+                "vehiculos",
+                "{{vehiculo}}",
+                "clima"
+              ]
+            },
+            "description": "API de tercero de Flota. Puede tardar unos segundos."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dirección del vehículo (Nominatim)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/flota/vehiculos/{{vehiculo}}/direccion",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "flota",
+                "vehiculos",
+                "{{vehiculo}}",
+                "direccion"
+              ]
+            },
+            "description": "API de tercero de Flota."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "MID: recomendar vehículo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/flota-mid/recomendaciones/vehiculo?lat={{lat}}&lng={{lng}}",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "flota-mid",
+                "recomendaciones",
+                "vehiculo"
+              ],
+              "query": [
+                {
+                  "key": "lat",
+                  "value": "{{lat}}"
+                },
+                {
+                  "key": "lng",
+                  "value": "{{lng}}"
+                }
+              ]
+            },
+            "description": "Hasta 3 vehículos a 500 m o menos, con batería ≥ 25 % y fuera de zonas prohibidas."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Máximo 3\", () => pm.expect(pm.response.json().recomendaciones.length).to.be.at.most(3));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "MID: alertas de la flota",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/flota-mid/flota/alertas",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "flota-mid",
+                "flota",
+                "alertas"
+              ]
+            },
+            "description": "Batería baja, zona prohibida o mucho tiempo sin actualizar."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Viajes y zonas (solo lectura)",
+      "item": [
+        {
+          "name": "Todas las zonas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/viajes/zonas",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "viajes",
+                "zonas"
+              ]
+            },
+            "description": "Las 4 zonas: 2 de parqueo, 1 prohibida y 1 con recargo."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Una zona",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/viajes/zonas/zona-recargo-oriente",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "viajes",
+                "zonas",
+                "zona-recargo-oriente"
+              ]
+            },
+            "description": "Detalle con su polígono."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "¿El punto está en zona de recargo?",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/viajes/zonas/verificar?lat=4.711&lng=-74.0702",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "viajes",
+                "zonas",
+                "verificar"
+              ],
+              "query": [
+                {
+                  "key": "lat",
+                  "value": "4.711"
+                },
+                {
+                  "key": "lng",
+                  "value": "-74.0702"
+                }
+              ]
+            },
+            "description": "Debe decir zona-recargo-oriente, permitida: true."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "¿El punto está en zona prohibida?",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/viajes/zonas/verificar?lat=4.711&lng=-74.07165",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "viajes",
+                "zonas",
+                "verificar"
+              ],
+              "query": [
+                {
+                  "key": "lat",
+                  "value": "4.711"
+                },
+                {
+                  "key": "lng",
+                  "value": "-74.07165"
+                }
+              ]
+            },
+            "description": "Debe decir permitida: false."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"No permitida\", () => pm.expect(pm.response.json().permitida).to.be.false);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Viajes de un usuario",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/viajes/viajes?usuarioId={{usuario}}",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "viajes",
+                "viajes"
+              ],
+              "query": [
+                {
+                  "key": "usuarioId",
+                  "value": "{{usuario}}"
+                }
+              ]
+            },
+            "description": "Lista paginada."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Cuentas (solo lectura)",
+      "item": [
+        {
+          "name": "Un usuario",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/cuentas/usuarios/{{usuario}}",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "cuentas",
+                "usuarios",
+                "{{usuario}}"
+              ]
+            },
+            "description": "Los usuarios se buscan por cédula."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Billetera del usuario",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/cuentas/usuarios/{{usuario}}/billetera",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "cuentas",
+                "usuarios",
+                "{{usuario}}",
+                "billetera"
+              ]
+            },
+            "description": "Saldo en COP y si tiene un cobro pendiente."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Movimientos del usuario",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/cuentas/usuarios/{{usuario}}/movimientos",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "cuentas",
+                "usuarios",
+                "{{usuario}}",
+                "movimientos"
+              ]
+            },
+            "description": "Recargas y débitos."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Liquidaciones (cobros) del usuario",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/cuentas/usuarios/{{usuario}}/liquidaciones",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "cuentas",
+                "usuarios",
+                "{{usuario}}",
+                "liquidaciones"
+              ]
+            },
+            "description": "Cobros pendientes o realizados."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "MID: resumen de gasto del mes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/liquidacion/usuarios/{{usuario}}/resumen-gasto?mes={{mes}}",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "liquidacion",
+                "usuarios",
+                "{{usuario}}",
+                "resumen-gasto"
+              ],
+              "query": [
+                {
+                  "key": "mes",
+                  "value": "{{mes}}"
+                }
+              ]
+            },
+            "description": "Total gastado en el mes. Responde 500 hasta que Cuentas despliegue su PR #28."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"mes\", new Date().toISOString().slice(0, 7));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Demostración: flujo completo (CAMBIA DATOS)",
+      "description": "Ejecute en orden. Requiere /viajes-mid publicado y los PR #28 (Cuentas) y #47 (Viajes) desplegados.",
+      "item": [
+        {
+          "name": "Paso 3 · Recomendación (guarda el vehículo)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/flota-mid/recomendaciones/vehiculo?lat={{lat}}&lng={{lng}}",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "flota-mid",
+                "recomendaciones",
+                "vehiculo"
+              ],
+              "query": [
+                {
+                  "key": "lat",
+                  "value": "{{lat}}"
+                },
+                {
+                  "key": "lng",
+                  "value": "{{lng}}"
+                }
+              ]
+            },
+            "description": "Guarda el primer vehículo recomendado en la variable vehiculo."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json().recomendaciones;",
+                  "pm.test(\"Hay al menos uno\", () => pm.expect(r.length).to.be.above(0));",
+                  "if (r.length) pm.collectionVariables.set(\"vehiculo\", r[0].vehiculoId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Paso 4 · Iniciar viaje (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gateway}}/viajes-mid/viajes/iniciar",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "viajes-mid",
+                "viajes",
+                "iniciar"
+              ]
+            },
+            "description": "⚠️ CAMBIA DATOS REALES (mueve un vehículo y cobra al usuario). Para repetir, cambie las variables usuario y vehiculoOtro. Guarda el id en la variable viaje.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuarioId\": \"{{usuario}}\",\n  \"vehiculoId\": \"{{vehiculo}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+                  "const v = pm.response.json().viaje;",
+                  "if (v) pm.collectionVariables.set(\"viaje\", v.id);",
+                  "pm.test(\"Vehículo en_viaje\", () => pm.expect(pm.response.json().vehiculo.estado).to.eql(\"en_viaje\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Paso 4b · El vehículo quedó en_viaje",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/flota/vehiculos/{{vehiculo}}",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "flota",
+                "vehiculos",
+                "{{vehiculo}}"
+              ]
+            },
+            "description": "Comprobación."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"estado = en_viaje\", () => pm.expect(pm.response.json().estado).to.eql(\"en_viaje\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Paso 5 · Mismo vehículo otra vez (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gateway}}/viajes-mid/viajes/iniciar",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "viajes-mid",
+                "viajes",
+                "iniciar"
+              ]
+            },
+            "description": "Otro usuario intenta usar el vehículo ocupado.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuarioId\": \"{{usuarioOtro}}\",\n  \"vehiculoId\": \"{{vehiculo}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"codigo = vehiculo_no_disponible\", () => pm.expect(pm.response.json().codigo).to.eql(\"vehiculo_no_disponible\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Paso 6 · Usuario sin saldo (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gateway}}/viajes-mid/viajes/iniciar",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "viajes-mid",
+                "viajes",
+                "iniciar"
+              ]
+            },
+            "description": "El vehículo debe seguir disponible después.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuarioId\": \"{{usuarioSinSaldo}}\",\n  \"vehiculoId\": \"{{vehiculoOtro}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"codigo = saldo_insuficiente\", () => pm.expect(pm.response.json().codigo).to.eql(\"saldo_insuficiente\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Paso 7 · Finalizar en zona de recargo (200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gateway}}/viajes-mid/viajes/{{viaje}}/finalizar",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "viajes-mid",
+                "viajes",
+                "{{viaje}}",
+                "finalizar"
+              ]
+            },
+            "description": "⚠️ CAMBIA DATOS REALES (mueve un vehículo y cobra al usuario). Para repetir, cambie las variables usuario y vehiculoOtro. Muestre minutos, liquidacion.desglose (tarifaBase, recargo, descuento, total, saldoRestante), direccionDestino y flota.actualizacion.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lat\": 4.711,\n  \"lng\": -74.0702\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test(\"Liquidada\", () => pm.expect(b.liquidacion.estado).to.eql(\"liquidada\"));",
+                  "pm.test(\"Vehículo liberado\", () => pm.expect(b.flota.actualizacion).to.eql(\"confirmada\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Paso 8 · Finalizar otra vez (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gateway}}/viajes-mid/viajes/{{viaje}}/finalizar",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "viajes-mid",
+                "viajes",
+                "{{viaje}}",
+                "finalizar"
+              ]
+            },
+            "description": "Un viaje terminado no se puede terminar de nuevo.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lat\": 4.711,\n  \"lng\": -74.0702\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"codigo = viaje_no_finalizable\", () => pm.expect(pm.response.json().codigo).to.eql(\"viaje_no_finalizable\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Paso 9 · Resumen de gasto del mes (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/liquidacion/usuarios/{{usuario}}/resumen-gasto?mes={{mes}}",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "liquidacion",
+                "usuarios",
+                "{{usuario}}",
+                "resumen-gasto"
+              ],
+              "query": [
+                {
+                  "key": "mes",
+                  "value": "{{mes}}"
+                }
+              ]
+            },
+            "description": "gastoTotal debe coincidir con el total del paso 7."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"mes\", new Date().toISOString().slice(0, 7));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Paso 10 · Flota apagada (503)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/flota-mid/recomendaciones/vehiculo?lat={{lat}}&lng={{lng}}",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "flota-mid",
+                "recomendaciones",
+                "vehiculo"
+              ],
+              "query": [
+                {
+                  "key": "lat",
+                  "value": "{{lat}}"
+                },
+                {
+                  "key": "lng",
+                  "value": "{{lng}}"
+                }
+              ]
+            },
+            "description": "ANTES: Portal de Azure → Container App flota-crud → Stop. DESPUÉS: Start."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 503\", () => pm.response.to.have.status(503));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Paso 11 · Cobrar un viaje que no existe (404)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gateway}}/liquidacion/liquidaciones",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "liquidacion",
+                "liquidaciones"
+              ]
+            },
+            "description": "Cuentas pregunta a Viajes y zonas y responde 404.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"viajeId\": \"999999\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"codigo = viaje_no_encontrado\", () => pm.expect(pm.response.json().codigo).to.eql(\"viaje_no_encontrado\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "gateway",
+      "value": "https://rodar-api-gateway.azure-api.net"
+    },
+    {
+      "key": "usuario",
+      "value": "1000000003"
+    },
+    {
+      "key": "usuarioOtro",
+      "value": "1000000008"
+    },
+    {
+      "key": "usuarioSinSaldo",
+      "value": "1000000001"
+    },
+    {
+      "key": "vehiculo",
+      "value": "veh-0014"
+    },
+    {
+      "key": "vehiculoOtro",
+      "value": "veh-0022"
+    },
+    {
+      "key": "viaje",
+      "value": "1"
+    },
+    {
+      "key": "lat",
+      "value": "4.711"
+    },
+    {
+      "key": "lng",
+      "value": "-74.0721"
+    },
+    {
+      "key": "mes",
+      "value": "2026-12"
+    }
+  ]
+}

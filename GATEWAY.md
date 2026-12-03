@@ -1,15 +1,29 @@
 # Gateway del clúster Rodar
 
-> Documento de equipo. Complete los campos marcados con _pendiente_.
-
 | | |
 | --- | --- |
-| **Líder del gateway** | _pendiente: nombre y contacto_ |
-| **Integrantes** | _pendiente_ |
-| **URL pública (Azure)** | _pendiente: la imprime el primer despliegue_ |
-| **Entregar credenciales a** | _pendiente: una persona por equipo (líder del MID)_ |
+| **Líder del gateway** | **Jan** (administra el Azure API Management del clúster, grupo de recursos `rodar`) |
+| **Gateway en uso** | **Azure API Management**: `https://rodar-api-gateway.azure-api.net` |
+| **Este repositorio** | Gateway alternativo con KrakenD y servicio de tokens propio, hecho por el equipo de Flota. Implementa el diseño completo con tokens y alcances |
+| **Guía del clúster** | [docs/cluster/](docs/cluster/README.md) |
 
-## Qué es y por qué se hizo así
+## Cómo está hoy el gateway del clúster (APIM)
+
+| Prefijo | Servicio | Estado (2 de diciembre de 2026) |
+| --- | --- | --- |
+| `/flota` | CRUD Flota | Funciona |
+| `/flota-mid` | MID Flota | Funciona |
+| `/viajes` | CRUD Viajes y zonas | Funciona |
+| `/viajes-mid` | MID Viajes | **Falta publicarlo** |
+| `/cuentas` | CRUD Cuentas | Funciona |
+| `/liquidacion` | MID Cuentas | Publicado; responde 500 hasta que Cuentas despliegue su PR #28 |
+
+- **Sin token:** el APIM no emite ni valida tokens (`/token` responde 404). Solo agrega `X-Gateway-Secret` y quita el prefijo.
+- Qué falta y cómo hacerlo, paso a paso: [docs/cluster/7-PARA-JAN-GATEWAY.md](docs/cluster/7-PARA-JAN-GATEWAY.md).
+
+## Este repositorio (KrakenD + tokens)
+
+### Qué es y por qué se hizo así
 
 Es la única puerta de entrada de todas las APIs de Rodar: autentica con tokens, comprueba que cada cuenta tenga el alcance de la ruta, limita las peticiones y reenvía al servicio correcto agregando el secreto que ese servicio exige.
 
@@ -21,14 +35,14 @@ Es la única puerta de entrada de todas las APIs de Rodar: autentica con tokens,
 | **Contenedores en Azure Container Apps** | Escalan a cero (cuestan solo si se usan), HTTPS incluido |
 | Los servicios **no son públicos** | Solo se llega a ellos por el gateway (más el MID→CRUD interno) |
 
-## Cómo se usa
+### Cómo se usa
 
 * Quien **consume** las APIs: [docs/consumo.md](docs/consumo.md) y la colección de Postman.
 * Rutas, alcances y clientes: [docs/rutas.md](docs/rutas.md).
 * Quien **mantiene** el gateway: [docs/operacion.md](docs/operacion.md).
 * Despliegue: [docs/despliegue-azure.md](docs/despliegue-azure.md).
 
-## Responsabilidades
+### Responsabilidades
 
 | Quién | Qué |
 | --- | --- |
