@@ -1,5 +1,9 @@
 # Gateway Rodar (KrakenD + servicio de tokens)
 
+> **¿Viene a entender el clúster o a probar las APIs?** Empiece por **[docs/cluster/](docs/cluster/README.md)**: la guía de todo el clúster explicada desde cero, con la colección de Postman, ejemplos con `curl`, diagramas, despliegue en Azure, git y las preguntas del profe.
+>
+> **El gateway que usa hoy el clúster es Azure API Management** (`https://rodar-api-gateway.azure-api.net`, a cargo de Jan), sin token. Este repositorio es la **implementación alternativa con tokens y alcances** (lo que pide el enunciado): está completa y probada, y sirve para mostrar los pasos 1 y 2 de la demostración (401 y 403) o para encender los tokens en el APIM ([docs/cluster/7-PARA-JAN-GATEWAY.md](docs/cluster/7-PARA-JAN-GATEWAY.md) §5).
+
 Puerta de entrada de las APIs del clúster **Rodar** (scooters y bicicletas compartidas, Bogotá): emite tokens de acceso, los valida, comprueba el alcance de cada ruta, limita las peticiones y reenvía al servicio de cada grupo (Flota, Viajes y zonas, Cuentas).
 
 ```
@@ -14,7 +18,8 @@ cliente ──Bearer──► rodar-gateway (KrakenD) ──X-Gateway-Secret─�
 
 | Quiero… | Vaya a |
 | --- | --- |
-| **Usar las APIs** (soy de otro equipo) | [docs/consumo.md](docs/consumo.md) · [rutas](docs/rutas.md) · [Postman](docs/rodar-gateway.postman_collection.json) |
+| **Entender el clúster y probarlo en Azure** | [docs/cluster/](docs/cluster/README.md) · [Postman del clúster](docs/cluster/rodar-cluster.postman_collection.json) |
+| **Usar las APIs por este gateway (KrakenD, con token)** | [docs/consumo.md](docs/consumo.md) · [rutas](docs/rutas.md) · [Postman](docs/rodar-gateway.postman_collection.json) |
 | **Ver qué es y quién lo lleva** | [GATEWAY.md](GATEWAY.md) |
 | **Mantenerlo** (clientes, rutas, llaves) | [docs/operacion.md](docs/operacion.md) |
 | **Desplegarlo en Azure** | [docs/despliegue-azure.md](docs/despliegue-azure.md) y la guía de ApiFlota |
@@ -44,7 +49,8 @@ Para probarlo con los servicios **reales** de Flota, defina en `.env` `FLOTA_CRU
 | `pruebas/` | Pruebas de recorrido completo (un caso por cada ruta del catálogo, matriz 401/403, tokens falsificados/vencidos) |
 | `clientes.catalogo.json` | Las cuentas (quién puede qué). Sin secretos |
 | `infra/`, `scripts/`, `.github/` | Despliegue en Azure (Bicep), secretos de producción, CI/CD |
-| `docs/` | Documentación |
+| `docs/` | Documentación de este gateway |
+| `docs/cluster/` | Guía de todo el clúster Rodar (para todos los equipos) |
 
 ## Comandos
 

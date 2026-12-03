@@ -1,5 +1,7 @@
 # Cómo consumir las APIs a través del gateway
 
+> **Este documento es para el gateway de este repositorio (KrakenD, con token).** El gateway que usa hoy el clúster es Azure API Management (`https://rodar-api-gateway.azure-api.net`) y **no pide token**: vea [cluster/3-PROBAR-CON-POSTMAN-Y-CURL.md](cluster/3-PROBAR-CON-POSTMAN-Y-CURL.md).
+
 Para los equipos que **usan** los servicios de Rodar. No hay que clonar nada ni conocer cómo funcionan por dentro: todo se pide a una sola dirección, con un token.
 
 > **Datos que le entrega el líder del gateway** (por un canal seguro): la URL del gateway, su `client_id` y su `client_secret`. Se completan aquí cuando el gateway esté desplegado:
