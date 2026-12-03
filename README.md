@@ -1,5 +1,7 @@
 # Gateway Rodar (KrakenD + servicio de tokens)
 
+**Para consumir el APIM de Rodar**, consulta el [README de Azure API Management](docs/apim/README.md). Incluye las rutas públicas, los cuerpos de las peticiones, ejemplos con `curl`, la colección de Postman y los resultados de la verificación en Azure.
+
 > **¿Viene a entender el clúster o a probar las APIs?** Empiece por **[docs/cluster/](docs/cluster/README.md)**: la guía de todo el clúster explicada desde cero, con la colección de Postman, ejemplos con `curl`, diagramas, despliegue en Azure, git y las preguntas del profe.
 >
 > **El gateway que usa hoy el clúster es Azure API Management** (`https://rodar-api-gateway.azure-api.net`, a cargo de Jan), sin token. Este repositorio es la **implementación alternativa con tokens y alcances** (lo que pide el enunciado): está completa y probada, y sirve para mostrar los pasos 1 y 2 de la demostración (401 y 403) o para encender los tokens en el APIM ([docs/cluster/7-PARA-JAN-GATEWAY.md](docs/cluster/7-PARA-JAN-GATEWAY.md) §5).

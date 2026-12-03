@@ -1,0 +1,3381 @@
+{
+  "info": {
+    "name": "Rodar · Azure API Management",
+    "description": "Operaciones públicas de Rodar y ejemplos de los contratos de backend. El flujo E2E crea sus propios datos de prueba.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "variable": [
+    {
+      "key": "GATEWAY_URL",
+      "value": "https://rodar-api-gateway.azure-api.net",
+      "type": "string"
+    },
+    {
+      "key": "VEHICULO_LECTURA",
+      "value": "veh-0014",
+      "type": "string"
+    },
+    {
+      "key": "CEDULA_LECTURA",
+      "value": "1000000003",
+      "type": "string"
+    },
+    {
+      "key": "VIAJE_LECTURA_ID",
+      "value": "8",
+      "type": "string"
+    },
+    {
+      "key": "MES",
+      "value": "2026-12",
+      "type": "string"
+    },
+    {
+      "key": "VEHICULO_PRUEBA",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "CEDULA_PRUEBA",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "CORREO_PRUEBA",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "VIAJE_PRUEBA_ID",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "INICIO_EN",
+      "value": "2026-12-03T07:00:00Z",
+      "type": "string"
+    },
+    {
+      "key": "ZONA_PRUEBA_ID",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "REFERENCIA_PRUEBA",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "LIQUIDACION_PRUEBA_ID",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "CLIENT_ID",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "CLIENT_SECRET",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "STRIPE_PAYLOAD",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "STRIPE_SIGNATURE",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Lecturas publicadas",
+      "item": [
+        {
+          "name": "Flota CRUD",
+          "item": [
+            {
+              "name": "Estado de Flota CRUD",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Estado HTTP y respuesta\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                      "    const data = pm.response.json();",
+                      "    pm.expect(data).to.include.all.keys(\"estado\");",
+                      "    pm.expect(data.estado).to.eql(\"ok\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{GATEWAY_URL}}/flota/health",
+                  "host": [
+                    "{{GATEWAY_URL}}"
+                  ],
+                  "path": [
+                    "flota",
+                    "health"
+                  ]
+                },
+                "description": "`estado: \"ok\"` Resultado en Azure el 3 de diciembre de 2026: 200.",
+                "header": []
+              }
+            },
+            {
+              "name": "Buscar vehículos",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Estado HTTP y respuesta\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                      "    const data = pm.response.json();",
+                      "    pm.expect(data).to.include.all.keys(\"items\", \"pagina\", \"tamano\", \"total\");",
+                      "    pm.expect(data.items).to.be.an(\"array\");",
+                      "    pm.expect(data.items.length).to.be.at.most(2);",
+                      "    data.items.forEach(item => pm.expect(item.estado).to.eql(\"disponible\"));",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{GATEWAY_URL}}/flota/vehiculos?lat=4.711&lng=-74.0721&radioMetros=300&estado=disponible&tamano=2",
+                  "host": [
+                    "{{GATEWAY_URL}}"
+                  ],
+                  "path": [
+                    "flota",
+                    "vehiculos"
+                  ],
+                  "query": [
+                    {
+                      "key": "lat",
+                      "value": "4.711"
+                    },
+                    {
+                      "key": "lng",
+                      "value": "-74.0721"
+                    },
+                    {
+                      "key": "radioMetros",
+                      "value": "300"
+                    },
+                    {
+                      "key": "estado",
+                      "value": "disponible"
+                    },
+                    {
+                      "key": "tamano",
+                      "value": "2"
+                    }
+                  ]
+                },
+                "description": "`items[]`, paginación y `distanciaMetros` para la búsqueda por cercanía. Filtros adicionales como `tipo`, `bateriaMin`, `localidad` y `pagina`. Resultado en Azure el 3 de diciembre de 2026: 200.",
+                "header": []
+              }
+            },
+            {
+              "name": "Consultar vehículo",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Estado HTTP y respuesta\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                      "    const data = pm.response.json();",
+                      "    pm.expect(data).to.include.all.keys(\"id\", \"estado\", \"bateriaPct\", \"ubicacion\");",
+                      "    pm.expect(data.id).to.eql(pm.variables.get(\"VEHICULO_LECTURA\"));",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{GATEWAY_URL}}/flota/vehiculos/{{VEHICULO_LECTURA}}",
+                  "host": [
+                    "{{GATEWAY_URL}}"
+                  ],
+                  "path": [
+                    "flota",
+                    "vehiculos",
+                    "{{VEHICULO_LECTURA}}"
+                  ]
+                },
+                "description": "ID, estado, batería y ubicación. Resultado en Azure el 3 de diciembre de 2026: 200.",
+                "header": []
+              }
+            },
+            {
+              "name": "Listar localidades",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Estado HTTP y respuesta\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                      "    const data = pm.response.json();",
+                      "    pm.expect(data).to.be.an(\"array\");",
+                      "    pm.expect(data).to.have.lengthOf(20);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{GATEWAY_URL}}/flota/localidades",
+                  "host": [
+                    "{{GATEWAY_URL}}"
+                  ],
+                  "path": [
+                    "flota",
+                    "localidades"
+                  ]
+                },
+                "description": "Array de localidades con código, nombre, área y conteo de vehículos. Resultado en Azure el 3 de diciembre de 2026: 200.",
+                "header": []
+              }
+            },
+            {
+              "name": "Consultar geometría de localidad",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Estado HTTP y respuesta\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                      "    const data = pm.response.json();",
+                      "    pm.expect(data).to.include.all.keys(\"type\", \"properties\", \"geometry\");",
+                      "    pm.expect(data.type).to.eql(\"Feature\");",
+                      "    pm.expect(data.properties.codigo).to.eql(\"11\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{GATEWAY_URL}}/flota/localidades/11",
+                  "host": [
+                    "{{GATEWAY_URL}}"
+                  ],
+                  "path": [
+                    "flota",
+                    "localidades",
+                    "11"
+                  ]
+                },
+                "description": "Feature GeoJSON de Suba. Resultado en Azure el 3 de diciembre de 2026: 200.",
+                "header": []
+              }
+            },
+            {
+              "name": "Verificar localidad",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Estado HTTP y respuesta\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                      "    const data = pm.response.json();",
+                      "    pm.expect(data).to.include.all.keys(\"dentroDeBogota\", \"localidad\");",
+                      "    pm.expect(data.dentroDeBogota).to.eql(true);",
+                      "    pm.expect(data.localidad.codigo).to.eql(\"11\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{GATEWAY_URL}}/flota/localidades/verificar?lat=4.711&lng=-74.0721",
+                  "host": [
+                    "{{GATEWAY_URL}}"
+                  ],
+                  "path": [
+                    "flota",
+                    "localidades",
+                    "verificar"
+                  ],
+                  "query": [
+                    {
+                      "key": "lat",
+                      "value": "4.711"
+                    },
+                    {
+                      "key": "lng",
+                      "value": "-74.0721"
+                    }
+                  ]
+                },
+                "description": "`dentroDeBogota: true` y `localidad.codigo: \"11\"`. Fuera de Bogotá, `false` y `null`. Resultado en Azure el 3 de diciembre de 2026: 200.",
+                "header": []
+              }
+            },
+            {
+              "name": "Consultar dirección",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Estado HTTP y respuesta\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                      "    const data = pm.response.json();",
+                      "    pm.expect(data).to.include.all.keys(\"direccion\", \"fuente\", \"origen\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{GATEWAY_URL}}/flota/vehiculos/{{VEHICULO_LECTURA}}/direccion",
+                  "host": [
+                    "{{GATEWAY_URL}}"
+                  ],
+                  "path": [
+                    "flota",
+                    "vehiculos",
+                    "{{VEHICULO_LECTURA}}",
+                    "direccion"
+                  ]
+                },
+                "description": "Dirección de Nominatim y origen del dato. Resultado en Azure el 3 de diciembre de 2026: 200.",
+                "header": []
+              }
+            },
+            {
+              "name": "Consultar clima",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Estado HTTP y respuesta\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200, 503]);",
+                      "    const data = pm.response.json();",
+                      "    if (pm.response.code === 503) {",
+                      "        pm.expect(data.codigo).to.eql(\"servicio_externo_no_disponible\");",
+                      "        return;",
+                      "    }",
+                      "    pm.expect(data).to.include.all.keys(\"temperaturaC\", \"origen\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{GATEWAY_URL}}/flota/vehiculos/{{VEHICULO_LECTURA}}/clima",
+                  "host": [
+                    "{{GATEWAY_URL}}"
+                  ],
+                  "path": [
+                    "flota",
+                    "vehiculos",
+                    "{{VEHICULO_LECTURA}}",
+                    "clima"
+                  ]
+                },
+                "description": "Temperatura y estado del clima. En `503`, verifica `codigo: \"servicio_externo_no_disponible\"`. Resultado en Azure el 3 de diciembre de 2026: 503 de Open-Meteo.",
+                "header": []
+              }
+            }
+          ]
+        },
+        {
+          "name": "Flota MID",
+          "item": [
+            {
+              "name": "Estado de Flota MID",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Estado HTTP y respuesta\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                      "    const data = pm.response.json();",
+                      "    pm.expect(data).to.include.all.keys(\"estado\");",
+                      "    pm.expect(data.estado).to.eql(\"ok\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{GATEWAY_URL}}/flota-mid/health",
+                  "host": [
+                    "{{GATEWAY_URL}}"
+                  ],
+                  "path": [
+                    "flota-mid",
+                    "health"
+                  ]
+                },
+                "description": "`estado: \"ok\"` Resultado en Azure el 3 de diciembre de 2026: 200.",
+                "header": []
+              }
+            },
+            {
+              "name": "Recomendar vehículos",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Estado HTTP y respuesta\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                      "    const data = pm.response.json();",
+                      "    pm.expect(data).to.include.all.keys(\"recomendaciones\", \"total\");",
+                      "    pm.expect(data.recomendaciones).to.be.an(\"array\");",
+                      "    pm.expect(data.recomendaciones.length).to.eql(data.total);",
+                      "    pm.expect(data.total).to.be.at.most(3);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{GATEWAY_URL}}/flota-mid/recomendaciones/vehiculo?lat=4.711&lng=-74.0721",
+                  "host": [
+                    "{{GATEWAY_URL}}"
+                  ],
+                  "path": [
+                    "flota-mid",
+                    "recomendaciones",
+                    "vehiculo"
+                  ],
+                  "query": [
+                    {
+                      "key": "lat",
+                      "value": "4.711"
+                    },
+                    {
+                      "key": "lng",
+                      "value": "-74.0721"
+                    }
+                  ]
+                },
+                "description": "Hasta tres recomendaciones con `vehiculoId`, distancia y batería. Admite `tipo` opcional. Una lista vacía puede incluir `motivo`. Resultado en Azure el 3 de diciembre de 2026: 200.",
+                "header": []
+              }
+            },
+            {
+              "name": "Consultar alertas",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Estado HTTP y respuesta\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                      "    const data = pm.response.json();",
+                      "    pm.expect(data).to.include.all.keys(\"alertas\", \"total\");",
+                      "    pm.expect(data.alertas).to.be.an(\"array\");",
+                      "    pm.expect(data.alertas.length).to.eql(data.total);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{GATEWAY_URL}}/flota-mid/flota/alertas",
+                  "host": [
+                    "{{GATEWAY_URL}}"
+                  ],
+                  "path": [
+                    "flota-mid",
+                    "flota",
+                    "alertas"
+                  ]
+                },
+                "description": "Alertas por batería baja, zona prohibida o ubicación desactualizada. `advertencias` puede indicar `zonas_no_verificadas`. Resultado en Azure el 3 de diciembre de 2026: 200.",
+                "header": []
+              }
+            }
+          ]
+        },
+        {
+          "name": "Viajes y Zonas CRUD",
+          "item": [
+            {
+              "name": "Estado de Viajes CRUD",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Estado HTTP y respuesta\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                      "    const data = pm.response.json();",
+                      "    pm.expect(data).to.include.all.keys(\"status\", \"service\", \"timestamp\");",
+                      "    pm.expect(data.status).to.eql(\"UP\");",
+                      "    pm.expect(data.service).to.eql(\"viajes-zonas-crud\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{GATEWAY_URL}}/viajes/health",
+                  "host": [
+                    "{{GATEWAY_URL}}"
+                  ],
+                  "path": [
+                    "viajes",
+                    "health"
+                  ]
+                },
+                "description": "`status: \"UP\"` y `service: \"viajes-zonas-crud\"`. Resultado en Azure el 3 de diciembre de 2026: 200.",
+                "header": []
+              }
+            },
+            {
+              "name": "Disponibilidad de Viajes CRUD",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Estado HTTP y respuesta\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                      "    const data = pm.response.json();",
+                      "    pm.expect(data).to.include.all.keys(\"status\", \"dependencies\");",
+                      "    pm.expect(data.status).to.eql(\"READY\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{GATEWAY_URL}}/viajes/ready",
+                  "host": [
+                    "{{GATEWAY_URL}}"
+                  ],
+                  "path": [
+                    "viajes",
+                    "ready"
+                  ]
+                },
+                "description": "`status: \"READY\"`; `503` si falla la base de datos. Resultado en Azure el 3 de diciembre de 2026: 200.",
+                "header": []
+              }
+            },
+            {
+              "name": "Listar viajes",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Estado HTTP y respuesta\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                      "    const data = pm.response.json();",
+                      "    pm.expect(data).to.include.all.keys(\"content\", \"pageNumber\", \"pageSize\", \"totalElements\", \"totalPages\");",
+                      "    pm.expect(data.content).to.be.an(\"array\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{GATEWAY_URL}}/viajes/viajes?page=0&size=1",
+                  "host": [
+                    "{{GATEWAY_URL}}"
+                  ],
+                  "path": [
+                    "viajes",
+                    "viajes"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "0"
+                    },
+                    {
+                      "key": "size",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Lista paginada. Admite `usuarioId`, `vehiculoId`, `estado`, `desde`, `hasta` y `sort`. Resultado en Azure el 3 de diciembre de 2026: 200.",
+                "header": []
+              }
+            },
+            {
+              "name": "Consultar viaje",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Estado HTTP y respuesta\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                      "    const data = pm.response.json();",
+                      "    pm.expect(data).to.include.all.keys(\"id\", \"usuarioId\", \"estado\", \"origen\");",
+                      "    pm.expect(String(data.id)).to.eql(String(pm.variables.get(\"VIAJE_LECTURA_ID\")));",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{GATEWAY_URL}}/viajes/viajes/{{VIAJE_LECTURA_ID}}",
+                  "host": [
+                    "{{GATEWAY_URL}}"
+                  ],
+                  "path": [
+                    "viajes",
+                    "viajes",
+                    "{{VIAJE_LECTURA_ID}}"
+                  ]
+                },
+                "description": "Devuelve el viaje. Usa un `id` del listado. Un ID que no existe devuelve `404 viaje_no_encontrado`. Resultado en Azure el 3 de diciembre de 2026: 200 en el E2E.",
+                "header": []
+              }
+            },
+            {
+              "name": "Listar zonas",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Estado HTTP y respuesta\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                      "    const data = pm.response.json();",
+                      "    pm.expect(data).to.include.all.keys(\"content\", \"pageNumber\", \"pageSize\", \"totalElements\");",
+                      "    pm.expect(data.content).to.be.an(\"array\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{GATEWAY_URL}}/viajes/zonas?page=0&size=2",
+                  "host": [
+                    "{{GATEWAY_URL}}"
+                  ],
+                  "path": [
+                    "viajes",
+                    "zonas"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "0"
+                    },
+                    {
+                      "key": "size",
+                      "value": "2"
+                    }
+                  ]
+                },
+                "description": "Lista paginada. Admite `tipo=parqueo`, `recargo` o `prohibida`. Resultado en Azure el 3 de diciembre de 2026: 200.",
+                "header": []
+              }
+            },
+            {
+              "name": "Consultar zona",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Estado HTTP y respuesta\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                      "    const data = pm.response.json();",
+                      "    pm.expect(data).to.include.all.keys(\"id\", \"nombre\", \"tipo\", \"poligono\");",
+                      "    pm.expect(data.tipo).to.eql(\"recargo\");",
+                      "    pm.expect(data.poligono.type).to.eql(\"Polygon\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{GATEWAY_URL}}/viajes/zonas/zona-recargo-oriente",
+                  "host": [
+                    "{{GATEWAY_URL}}"
+                  ],
+                  "path": [
+                    "viajes",
+                    "zonas",
+                    "zona-recargo-oriente"
+                  ]
+                },
+                "description": "Zona de recargo con polígono GeoJSON. Resultado en Azure el 3 de diciembre de 2026: 200.",
+                "header": []
+              }
+            },
+            {
+              "name": "Verificar zona de recargo",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Estado HTTP y respuesta\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                      "    const data = pm.response.json();",
+                      "    pm.expect(data).to.include.all.keys(\"permitida\", \"zonas\");",
+                      "    pm.expect(data.permitida).to.eql(true);",
+                      "    pm.expect(data.zonas.some(z => z.tipo === \"recargo\")).to.eql(true);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{GATEWAY_URL}}/viajes/zonas/verificar?lat=4.711&lng=-74.0702",
+                  "host": [
+                    "{{GATEWAY_URL}}"
+                  ],
+                  "path": [
+                    "viajes",
+                    "zonas",
+                    "verificar"
+                  ],
+                  "query": [
+                    {
+                      "key": "lat",
+                      "value": "4.711"
+                    },
+                    {
+                      "key": "lng",
+                      "value": "-74.0702"
+                    }
+                  ]
+                },
+                "description": "`permitida: true` y una zona `recargo`. En `lat=4.711&lng=-74.07165`, `permitida: false` y una zona `prohibida`. Resultado en Azure el 3 de diciembre de 2026: 200.",
+                "header": []
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cuentas CRUD",
+          "item": [
+            {
+              "name": "Estado de Cuentas CRUD",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Estado HTTP y respuesta\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                      "    const data = pm.response.json();",
+                      "    pm.expect(data).to.include.all.keys(\"estado\", \"servicio\");",
+                      "    pm.expect(data.estado).to.eql(\"ok\");",
+                      "    pm.expect(data.servicio).to.eql(\"cuentas-crud\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{GATEWAY_URL}}/cuentas/health",
+                  "host": [
+                    "{{GATEWAY_URL}}"
+                  ],
+                  "path": [
+                    "cuentas",
+                    "health"
+                  ]
+                },
+                "description": "`estado: \"ok\"` y `servicio: \"cuentas-crud\"`. Resultado en Azure el 3 de diciembre de 2026: 200.",
+                "header": []
+              }
+            },
+            {
+              "name": "Listar usuarios",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Estado HTTP y respuesta\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                      "    const data = pm.response.json();",
+                      "    pm.expect(data).to.include.all.keys(\"datos\", \"pagina\", \"tamano\", \"total\");",
+                      "    pm.expect(data.datos).to.be.an(\"array\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{GATEWAY_URL}}/cuentas/usuarios?estado=activo&pagina=1&tamano=1",
+                  "host": [
+                    "{{GATEWAY_URL}}"
+                  ],
+                  "path": [
+                    "cuentas",
+                    "usuarios"
+                  ],
+                  "query": [
+                    {
+                      "key": "estado",
+                      "value": "activo"
+                    },
+                    {
+                      "key": "pagina",
+                      "value": "1"
+                    },
+                    {
+                      "key": "tamano",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "description": "Resultado paginado en `datos[]`. Admite `correo` como filtro. Resultado en Azure el 3 de diciembre de 2026: 200.",
+                "header": []
+              }
+            },
+            {
+              "name": "Consultar usuario",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Estado HTTP y respuesta\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                      "    const data = pm.response.json();",
+                      "    pm.expect(data).to.include.all.keys(\"cedula\", \"nombreCompleto\", \"correo\", \"estado\");",
+                      "    pm.expect(data.cedula).to.eql(pm.variables.get(\"CEDULA_LECTURA\"));",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{GATEWAY_URL}}/cuentas/usuarios/{{CEDULA_LECTURA}}",
+                  "host": [
+                    "{{GATEWAY_URL}}"
+                  ],
+                  "path": [
+                    "cuentas",
+                    "usuarios",
+                    "{{CEDULA_LECTURA}}"
+                  ]
+                },
+                "description": "Cédula, nombre, correo y estado. Resultado en Azure el 3 de diciembre de 2026: 200.",
+                "header": []
+              }
+            },
+            {
+              "name": "Consultar billetera",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Estado HTTP y respuesta\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                      "    const data = pm.response.json();",
+                      "    pm.expect(data).to.include.all.keys(\"cedula\", \"saldo\", \"moneda\");",
+                      "    pm.expect(data.moneda).to.eql(\"COP\");",
+                      "    pm.expect(data.saldo).to.be.a(\"number\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{GATEWAY_URL}}/cuentas/usuarios/{{CEDULA_LECTURA}}/billetera",
+                  "host": [
+                    "{{GATEWAY_URL}}"
+                  ],
+                  "path": [
+                    "cuentas",
+                    "usuarios",
+                    "{{CEDULA_LECTURA}}",
+                    "billetera"
+                  ]
+                },
+                "description": "Saldo disponible en COP y `liquidacion_pendiente`. Resultado en Azure el 3 de diciembre de 2026: 200.",
+                "header": []
+              }
+            },
+            {
+              "name": "Listar movimientos",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Estado HTTP y respuesta\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                      "    const data = pm.response.json();",
+                      "    pm.expect(data).to.include.all.keys(\"cedula\", \"datos\", \"pagina\", \"tamano\", \"total\");",
+                      "    pm.expect(data.datos).to.be.an(\"array\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{GATEWAY_URL}}/cuentas/usuarios/{{CEDULA_LECTURA}}/movimientos?pagina=1&tamano=2",
+                  "host": [
+                    "{{GATEWAY_URL}}"
+                  ],
+                  "path": [
+                    "cuentas",
+                    "usuarios",
+                    "{{CEDULA_LECTURA}}",
+                    "movimientos"
+                  ],
+                  "query": [
+                    {
+                      "key": "pagina",
+                      "value": "1"
+                    },
+                    {
+                      "key": "tamano",
+                      "value": "2"
+                    }
+                  ]
+                },
+                "description": "Historial paginado en `datos[]`. El parámetro `tipo` admite `recarga` o `debito`. Resultado en Azure el 3 de diciembre de 2026: 200.",
+                "header": []
+              }
+            },
+            {
+              "name": "Listar liquidaciones",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Estado HTTP y respuesta\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                      "    const data = pm.response.json();",
+                      "    pm.expect(data).to.be.an(\"array\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{GATEWAY_URL}}/cuentas/usuarios/{{CEDULA_LECTURA}}/liquidaciones",
+                  "host": [
+                    "{{GATEWAY_URL}}"
+                  ],
+                  "path": [
+                    "cuentas",
+                    "usuarios",
+                    "{{CEDULA_LECTURA}}",
+                    "liquidaciones"
+                  ]
+                },
+                "description": "Array de liquidaciones. Puede estar vacío. Resultado en Azure el 3 de diciembre de 2026: 200.",
+                "header": []
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cuentas MID",
+          "item": [
+            {
+              "name": "Consultar resumen mensual",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Estado HTTP y respuesta\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                      "    const data = pm.response.json();",
+                      "    pm.expect(data).to.include.all.keys(\"cantidadViajes\", \"minutosTotales\", \"gastoTotal\", \"viajeMasCaro\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{GATEWAY_URL}}/liquidacion/usuarios/{{CEDULA_LECTURA}}/resumen-gasto?mes={{MES}}",
+                  "host": [
+                    "{{GATEWAY_URL}}"
+                  ],
+                  "path": [
+                    "liquidacion",
+                    "usuarios",
+                    "{{CEDULA_LECTURA}}",
+                    "resumen-gasto"
+                  ],
+                  "query": [
+                    {
+                      "key": "mes",
+                      "value": "{{MES}}"
+                    }
+                  ]
+                },
+                "description": "Resumen para `mes=AAAA-MM`. Con un mes sin viajes se observó `cantidadViajes: 0` y `gastoTotal: 0`. Resultado en Azure el 3 de diciembre de 2026: 200.",
+                "header": []
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Operaciones de escritura",
+      "item": [
+        {
+          "name": "Flota CRUD",
+          "item": [
+            {
+              "name": "Crear vehículo",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Estado HTTP y respuesta\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([201]);",
+                      "    const data = pm.response.json();",
+                      "    pm.expect(data).to.include.all.keys(\"id\", \"estado\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{GATEWAY_URL}}/flota/vehiculos",
+                  "host": [
+                    "{{GATEWAY_URL}}"
+                  ],
+                  "path": [
+                    "flota",
+                    "vehiculos"
+                  ]
+                },
+                "description": "Devuelve el vehículo creado. `id` es opcional. Resultado en Azure el 3 de diciembre de 2026: 201 en el E2E.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id\": \"{{VEHICULO_PRUEBA}}\",\n  \"tipo\": \"bicicleta\",\n  \"bateriaPct\": 85,\n  \"estado\": \"disponible\",\n  \"ubicacion\": {\n    \"type\": \"Point\",\n    \"coordinates\": [\n      -74.07345,\n      4.711\n    ]\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "Reemplazar vehículo",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Estado HTTP y respuesta\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                      "    const data = pm.response.json();",
+                      "    pm.expect(data).to.include.all.keys(\"id\", \"estado\", \"bateriaPct\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{GATEWAY_URL}}/flota/vehiculos/{{VEHICULO_PRUEBA}}",
+                  "host": [
+                    "{{GATEWAY_URL}}"
+                  ],
+                  "path": [
+                    "flota",
+                    "vehiculos",
+                    "{{VEHICULO_PRUEBA}}"
+                  ]
+                },
+                "description": "Devuelve el vehículo con todos los campos reemplazados.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"tipo\": \"bicicleta\",\n  \"bateriaPct\": 90,\n  \"estado\": \"disponible\",\n  \"ubicacion\": {\n    \"type\": \"Point\",\n    \"coordinates\": [\n      -74.07345,\n      4.711\n    ]\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "Cambiar estado del vehículo",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Estado HTTP y respuesta\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                      "    const data = pm.response.json();",
+                      "    pm.expect(data).to.include.all.keys(\"id\", \"estado\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{GATEWAY_URL}}/flota/vehiculos/{{VEHICULO_PRUEBA}}/estado",
+                  "host": [
+                    "{{GATEWAY_URL}}"
+                  ],
+                  "path": [
+                    "flota",
+                    "vehiculos",
+                    "{{VEHICULO_PRUEBA}}",
+                    "estado"
+                  ]
+                },
+                "description": "Devuelve `estado: \"mantenimiento\"` desde `disponible`. `ubicacion` y `bateriaPct` son opcionales. Repetir el estado da `409`.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"estado\": \"mantenimiento\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "Eliminar vehículo",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Estado HTTP y respuesta\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([204]);",
+                      "    pm.expect(pm.response.text()).to.eql(\"\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{GATEWAY_URL}}/flota/vehiculos/{{VEHICULO_PRUEBA}}",
+                  "host": [
+                    "{{GATEWAY_URL}}"
+                  ],
+                  "path": [
+                    "flota",
+                    "vehiculos",
+                    "{{VEHICULO_PRUEBA}}"
+                  ]
+                },
+                "description": "Sin cuerpo de respuesta. Si está `en_viaje`, devuelve `409`. Resultado en Azure el 3 de diciembre de 2026: 204 en el E2E.",
+                "header": []
+              }
+            }
+          ],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const raw = pm.request.body && pm.request.body.mode === \"raw\" ? pm.request.body.raw : \"\";",
+                  "const headers = pm.request.headers.all().map(header => header.value).join(\" \");",
+                  "const form = pm.request.body && pm.request.body.mode === \"urlencoded\"",
+                  "    ? pm.request.body.urlencoded.all().map(field => field.value).join(\" \") : \"\";",
+                  "const values = [pm.request.url.toString(), raw, headers, form].join(\" \");",
+                  "const variables = [...values.matchAll(/{{([A-Z_]+)}}/g)].map(match => match[1]);",
+                  "const missing = [...new Set(variables.filter(key => !String(pm.variables.get(key) ?? \"\").trim()))];",
+                  "if (missing.length) {",
+                  "    console.warn(\"Completa estas variables para enviar la petición\", missing.join(\", \"));",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Viajes y Zonas CRUD",
+          "item": [
+            {
+              "name": "Crear viaje en CRUD",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Estado HTTP y respuesta\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([201]);",
+                      "    const data = pm.response.json();",
+                      "    pm.expect(data).to.include.all.keys(\"id\", \"estado\");",
+                      "    pm.collectionVariables.set(\"VIAJE_PRUEBA_ID\", String(data.id));",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{GATEWAY_URL}}/viajes/viajes",
+                  "host": [
+                    "{{GATEWAY_URL}}"
+                  ],
+                  "path": [
+                    "viajes",
+                    "viajes"
+                  ]
+                },
+                "description": "Devuelve `id` y `estado: \"iniciado\"`. Usa esta operación en una prueba aislada del CRUD.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"usuarioId\": \"{{CEDULA_PRUEBA}}\",\n  \"vehiculoId\": \"{{VEHICULO_PRUEBA}}\",\n  \"inicioEn\": \"{{INICIO_EN}}\",\n  \"origen\": {\n    \"type\": \"Point\",\n    \"coordinates\": [\n      -74.07345,\n      4.711\n    ]\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "Actualizar observación del viaje",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Estado HTTP y respuesta\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                      "    const data = pm.response.json();",
+                      "    pm.expect(data).to.include.all.keys(\"id\", \"observacion\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{GATEWAY_URL}}/viajes/viajes/{{VIAJE_PRUEBA_ID}}",
+                  "host": [
+                    "{{GATEWAY_URL}}"
+                  ],
+                  "path": [
+                    "viajes",
+                    "viajes",
+                    "{{VIAJE_PRUEBA_ID}}"
+                  ]
+                },
+                "description": "Devuelve la observación. El mismo endpoint admite el modo de cierre del MID.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"observacion\": \"Prueba administrativa de APIM\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "Crear zona de prueba",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Estado HTTP y respuesta\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([201]);",
+                      "    const data = pm.response.json();",
+                      "    pm.expect(data).to.include.all.keys(\"id\", \"tipo\", \"poligono\");",
+                      "    pm.collectionVariables.set(\"ZONA_PRUEBA_ID\", String(data.id));",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{GATEWAY_URL}}/viajes/zonas",
+                  "host": [
+                    "{{GATEWAY_URL}}"
+                  ],
+                  "path": [
+                    "viajes",
+                    "zonas"
+                  ]
+                },
+                "description": "Devuelve el `id` generado. El anillo debe terminar en el mismo punto en el que empieza.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \"Parqueo de prueba\",\n  \"tipo\": \"parqueo\",\n  \"poligono\": {\n    \"type\": \"Polygon\",\n    \"coordinates\": [\n      [\n        [\n          -74.0735,\n          4.7091\n        ],\n        [\n          -74.0732,\n          4.7091\n        ],\n        [\n          -74.0732,\n          4.7093\n        ],\n        [\n          -74.0735,\n          4.7093\n        ],\n        [\n          -74.0735,\n          4.7091\n        ]\n      ]\n    ]\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "Reemplazar zona de prueba",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Estado HTTP y respuesta\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                      "    const data = pm.response.json();",
+                      "    pm.expect(data).to.include.all.keys(\"id\", \"tipo\", \"poligono\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{GATEWAY_URL}}/viajes/zonas/{{ZONA_PRUEBA_ID}}",
+                  "host": [
+                    "{{GATEWAY_URL}}"
+                  ],
+                  "path": [
+                    "viajes",
+                    "zonas",
+                    "{{ZONA_PRUEBA_ID}}"
+                  ]
+                },
+                "description": "Devuelve la zona reemplazada.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \"Parqueo de prueba actualizado\",\n  \"tipo\": \"parqueo\",\n  \"poligono\": {\n    \"type\": \"Polygon\",\n    \"coordinates\": [\n      [\n        [\n          -74.0735,\n          4.7091\n        ],\n        [\n          -74.0732,\n          4.7091\n        ],\n        [\n          -74.0732,\n          4.7093\n        ],\n        [\n          -74.0735,\n          4.7093\n        ],\n        [\n          -74.0735,\n          4.7091\n        ]\n      ]\n    ]\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "Actualizar zona de prueba",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Estado HTTP y respuesta\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                      "    const data = pm.response.json();",
+                      "    pm.expect(data).to.include.all.keys(\"id\", \"nombre\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{GATEWAY_URL}}/viajes/zonas/{{ZONA_PRUEBA_ID}}",
+                  "host": [
+                    "{{GATEWAY_URL}}"
+                  ],
+                  "path": [
+                    "viajes",
+                    "zonas",
+                    "{{ZONA_PRUEBA_ID}}"
+                  ]
+                },
+                "description": "Devuelve el nombre actualizado. Admite enviar solo los campos que cambian.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \"Parqueo de prueba revisado\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "Eliminar zona de prueba",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Estado HTTP y respuesta\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([204]);",
+                      "    pm.expect(pm.response.text()).to.eql(\"\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{GATEWAY_URL}}/viajes/zonas/{{ZONA_PRUEBA_ID}}",
+                  "host": [
+                    "{{GATEWAY_URL}}"
+                  ],
+                  "path": [
+                    "viajes",
+                    "zonas",
+                    "{{ZONA_PRUEBA_ID}}"
+                  ]
+                },
+                "description": "Sin cuerpo de respuesta.",
+                "header": []
+              }
+            }
+          ],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const raw = pm.request.body && pm.request.body.mode === \"raw\" ? pm.request.body.raw : \"\";",
+                  "const headers = pm.request.headers.all().map(header => header.value).join(\" \");",
+                  "const form = pm.request.body && pm.request.body.mode === \"urlencoded\"",
+                  "    ? pm.request.body.urlencoded.all().map(field => field.value).join(\" \") : \"\";",
+                  "const values = [pm.request.url.toString(), raw, headers, form].join(\" \");",
+                  "const variables = [...values.matchAll(/{{([A-Z_]+)}}/g)].map(match => match[1]);",
+                  "const missing = [...new Set(variables.filter(key => !String(pm.variables.get(key) ?? \"\").trim()))];",
+                  "if (missing.length) {",
+                  "    console.warn(\"Completa estas variables para enviar la petición\", missing.join(\", \"));",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Viajes MID",
+          "item": [
+            {
+              "name": "Iniciar viaje",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Estado HTTP y respuesta\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([201]);",
+                      "    const data = pm.response.json();",
+                      "    pm.expect(data).to.include.all.keys(\"viaje\", \"vehiculo\");",
+                      "    pm.expect(data.viaje.estado).to.eql(\"iniciado\");",
+                      "    pm.expect(data.vehiculo.estado).to.eql(\"en_viaje\");",
+                      "    pm.collectionVariables.set(\"VIAJE_PRUEBA_ID\", String(data.viaje.id));",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{GATEWAY_URL}}/viaje-mid/viajes/iniciar",
+                  "host": [
+                    "{{GATEWAY_URL}}"
+                  ],
+                  "path": [
+                    "viaje-mid",
+                    "viajes",
+                    "iniciar"
+                  ]
+                },
+                "description": "Guarda `viaje.id`. El viaje queda `iniciado` y el vehículo `en_viaje`. Puede devolver `409` por saldo, liquidación pendiente, batería o vehículo ocupado. Resultado en Azure el 3 de diciembre de 2026: 201 en el E2E.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"usuarioId\": \"{{CEDULA_PRUEBA}}\",\n  \"vehiculoId\": \"{{VEHICULO_PRUEBA}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "Finalizar viaje",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Estado HTTP y respuesta\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                      "    const data = pm.response.json();",
+                      "    pm.expect(data).to.include.all.keys(\"viaje\", \"flota\", \"liquidacion\");",
+                      "    pm.expect(data.viaje.estado).to.eql(\"finalizado\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{GATEWAY_URL}}/viaje-mid/viajes/{{VIAJE_PRUEBA_ID}}/finalizar",
+                  "host": [
+                    "{{GATEWAY_URL}}"
+                  ],
+                  "path": [
+                    "viaje-mid",
+                    "viajes",
+                    "{{VIAJE_PRUEBA_ID}}",
+                    "finalizar"
+                  ]
+                },
+                "description": "El viaje queda `finalizado`. Revisa `flota.actualizacion`, `liquidacion.estado` y `advertencias` para detectar pasos pendientes. Resultado en Azure el 3 de diciembre de 2026: 200 en el E2E.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"lat\": 4.7092,\n  \"lng\": -74.072\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ]
+              }
+            }
+          ],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const raw = pm.request.body && pm.request.body.mode === \"raw\" ? pm.request.body.raw : \"\";",
+                  "const headers = pm.request.headers.all().map(header => header.value).join(\" \");",
+                  "const form = pm.request.body && pm.request.body.mode === \"urlencoded\"",
+                  "    ? pm.request.body.urlencoded.all().map(field => field.value).join(\" \") : \"\";",
+                  "const values = [pm.request.url.toString(), raw, headers, form].join(\" \");",
+                  "const variables = [...values.matchAll(/{{([A-Z_]+)}}/g)].map(match => match[1]);",
+                  "const missing = [...new Set(variables.filter(key => !String(pm.variables.get(key) ?? \"\").trim()))];",
+                  "if (missing.length) {",
+                  "    console.warn(\"Completa estas variables para enviar la petición\", missing.join(\", \"));",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cuentas CRUD",
+          "item": [
+            {
+              "name": "Crear usuario",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Estado HTTP y respuesta\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([201]);",
+                      "    const data = pm.response.json();",
+                      "    pm.expect(data).to.include.all.keys(\"cedula\", \"estado\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{GATEWAY_URL}}/cuentas/usuarios",
+                  "host": [
+                    "{{GATEWAY_URL}}"
+                  ],
+                  "path": [
+                    "cuentas",
+                    "usuarios"
+                  ]
+                },
+                "description": "Usuario `activo` con saldo inicial cero. Resultado en Azure el 3 de diciembre de 2026: 201 en el E2E.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"cedula\": \"{{CEDULA_PRUEBA}}\",\n  \"primerNombre\": \"Usuario\",\n  \"primerApellido\": \"Prueba\",\n  \"correo\": \"{{CORREO_PRUEBA}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "Actualizar datos del usuario",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Estado HTTP y respuesta\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                      "    const data = pm.response.json();",
+                      "    pm.expect(data).to.include.all.keys(\"cedula\", \"nombreCompleto\", \"correo\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{GATEWAY_URL}}/cuentas/usuarios/{{CEDULA_PRUEBA}}",
+                  "host": [
+                    "{{GATEWAY_URL}}"
+                  ],
+                  "path": [
+                    "cuentas",
+                    "usuarios",
+                    "{{CEDULA_PRUEBA}}"
+                  ]
+                },
+                "description": "Devuelve nombre y correo actualizados.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"primerNombre\": \"Persona\",\n  \"primerApellido\": \"Prueba\",\n  \"correo\": \"{{CORREO_PRUEBA}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "Cambiar estado del usuario",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Estado HTTP y respuesta\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                      "    const data = pm.response.json();",
+                      "    pm.expect(data).to.include.all.keys(\"estado\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{GATEWAY_URL}}/cuentas/usuarios/{{CEDULA_PRUEBA}}",
+                  "host": [
+                    "{{GATEWAY_URL}}"
+                  ],
+                  "path": [
+                    "cuentas",
+                    "usuarios",
+                    "{{CEDULA_PRUEBA}}"
+                  ]
+                },
+                "description": "Devuelve `estado`. También acepta `inactivo`.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"estado\": \"activo\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "Desactivar usuario",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Estado HTTP y respuesta\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([204]);",
+                      "    pm.expect(pm.response.text()).to.eql(\"\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{GATEWAY_URL}}/cuentas/usuarios/{{CEDULA_PRUEBA}}",
+                  "host": [
+                    "{{GATEWAY_URL}}"
+                  ],
+                  "path": [
+                    "cuentas",
+                    "usuarios",
+                    "{{CEDULA_PRUEBA}}"
+                  ]
+                },
+                "description": "Borrado lógico, sin cuerpo de respuesta. Resultado en Azure el 3 de diciembre de 2026: 204 en el E2E.",
+                "header": []
+              }
+            },
+            {
+              "name": "Registrar movimiento",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Estado HTTP y respuesta\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([201, 200]);",
+                      "    const data = pm.response.json();",
+                      "    pm.expect(data).to.include.all.keys(\"tipo\", \"monto\", \"referencia\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{GATEWAY_URL}}/cuentas/usuarios/{{CEDULA_PRUEBA}}/movimientos",
+                  "host": [
+                    "{{GATEWAY_URL}}"
+                  ],
+                  "path": [
+                    "cuentas",
+                    "usuarios",
+                    "{{CEDULA_PRUEBA}}",
+                    "movimientos"
+                  ]
+                },
+                "description": "`201` al registrar la referencia y `200` al devolver el movimiento ya registrado. `tipo` también admite `debito`. Modifica el saldo. Resultado en Azure el 3 de diciembre de 2026: 201 en el E2E.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"tipo\": \"recarga\",\n  \"monto\": 20000,\n  \"referencia\": \"{{REFERENCIA_PRUEBA}}\",\n  \"descripcion\": \"Recarga de prueba sin Stripe\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "Crear liquidación pendiente",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Estado HTTP y respuesta\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([201]);",
+                      "    const data = pm.response.json();",
+                      "    pm.expect(data).to.include.all.keys(\"id\", \"referencia\", \"estado\");",
+                      "    pm.collectionVariables.set(\"LIQUIDACION_PRUEBA_ID\", String(data.id));",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{GATEWAY_URL}}/cuentas/liquidaciones",
+                  "host": [
+                    "{{GATEWAY_URL}}"
+                  ],
+                  "path": [
+                    "cuentas",
+                    "liquidaciones"
+                  ]
+                },
+                "description": "Devuelve el UUID de la liquidación y `estado: \"pendiente\"`. Usa un viaje de prueba.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"cedula\": \"{{CEDULA_PRUEBA}}\",\n  \"referencia\": \"{{VIAJE_PRUEBA_ID}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "Cambiar estado de la liquidación",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Estado HTTP y respuesta\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                      "    const data = pm.response.json();",
+                      "    pm.expect(data).to.include.all.keys(\"id\", \"estado\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{GATEWAY_URL}}/cuentas/liquidaciones/{{LIQUIDACION_PRUEBA_ID}}",
+                  "host": [
+                    "{{GATEWAY_URL}}"
+                  ],
+                  "path": [
+                    "cuentas",
+                    "liquidaciones",
+                    "{{LIQUIDACION_PRUEBA_ID}}"
+                  ]
+                },
+                "description": "Usa el UUID de la liquidación. Este cambio de estado por sí solo no registra un débito.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"estado\": \"realizada\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ]
+              }
+            }
+          ],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const raw = pm.request.body && pm.request.body.mode === \"raw\" ? pm.request.body.raw : \"\";",
+                  "const headers = pm.request.headers.all().map(header => header.value).join(\" \");",
+                  "const form = pm.request.body && pm.request.body.mode === \"urlencoded\"",
+                  "    ? pm.request.body.urlencoded.all().map(field => field.value).join(\" \") : \"\";",
+                  "const values = [pm.request.url.toString(), raw, headers, form].join(\" \");",
+                  "const variables = [...values.matchAll(/{{([A-Z_]+)}}/g)].map(match => match[1]);",
+                  "const missing = [...new Set(variables.filter(key => !String(pm.variables.get(key) ?? \"\").trim()))];",
+                  "if (missing.length) {",
+                  "    console.warn(\"Completa estas variables para enviar la petición\", missing.join(\", \"));",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cuentas MID",
+          "item": [
+            {
+              "name": "Liquidar viaje finalizado",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Estado HTTP y respuesta\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                      "    const data = pm.response.json();",
+                      "    pm.expect(data).to.include.all.keys(\"viajeId\", \"tarifaBase\", \"recargo\", \"descuento\", \"total\", \"saldoRestante\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{GATEWAY_URL}}/liquidacion/liquidaciones",
+                  "host": [
+                    "{{GATEWAY_URL}}"
+                  ],
+                  "path": [
+                    "liquidacion",
+                    "liquidaciones"
+                  ]
+                },
+                "description": "Devuelve el desglose y modifica la billetera. El flujo E2E ya realiza esta operación al finalizar. Resultado en Azure el 3 de diciembre de 2026: 200 mediante Viajes MID.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"viajeId\": \"{{VIAJE_PRUEBA_ID}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "Abrir sesión de recarga",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Estado HTTP y respuesta\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                      "    pm.expect(pm.response.text().trim().replace(/^\"|\"$/g, \"\")).to.match(/^https:\\/\\//);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{GATEWAY_URL}}/liquidacion/recargar-saldo/{{CEDULA_PRUEBA}}",
+                  "host": [
+                    "{{GATEWAY_URL}}"
+                  ],
+                  "path": [
+                    "liquidacion",
+                    "recargar-saldo",
+                    "{{CEDULA_PRUEBA}}"
+                  ]
+                },
+                "description": "Devuelve la URL de checkout. Para probar el pago, usa el modo de prueba de Stripe.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"valor\": 20000\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "Recibir webhook de Stripe",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Estado HTTP y respuesta\", function () {",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                      "    if (pm.response.text()) {",
+                      "        const data = pm.response.json();",
+                      "        pm.expect(data).to.include.all.keys(\"referencia\", \"monto\");",
+                      "    }",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{GATEWAY_URL}}/liquidacion/webhook-stripe",
+                  "host": [
+                    "{{GATEWAY_URL}}"
+                  ],
+                  "path": [
+                    "liquidacion",
+                    "webhook-stripe"
+                  ]
+                },
+                "description": "Con un evento `checkout.session.completed` firmado devuelve el movimiento; otros eventos válidos pueden devolver `200` sin cuerpo.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{{STRIPE_PAYLOAD}}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "header": [
+                  {
+                    "key": "Stripe-Signature",
+                    "value": "{{STRIPE_SIGNATURE}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ]
+              }
+            }
+          ],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const raw = pm.request.body && pm.request.body.mode === \"raw\" ? pm.request.body.raw : \"\";",
+                  "const headers = pm.request.headers.all().map(header => header.value).join(\" \");",
+                  "const form = pm.request.body && pm.request.body.mode === \"urlencoded\"",
+                  "    ? pm.request.body.urlencoded.all().map(field => field.value).join(\" \") : \"\";",
+                  "const values = [pm.request.url.toString(), raw, headers, form].join(\" \");",
+                  "const variables = [...values.matchAll(/{{([A-Z_]+)}}/g)].map(match => match[1]);",
+                  "const missing = [...new Set(variables.filter(key => !String(pm.variables.get(key) ?? \"\").trim()))];",
+                  "if (missing.length) {",
+                  "    console.warn(\"Completa estas variables para enviar la petición\", missing.join(\", \"));",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "E2E · viaje y saldo de prueba",
+      "description": "Ejecuta la carpeta en orden con Run folder. Crea registros de prueba, comprueba el viaje y desactiva el usuario al finalizar.",
+      "item": [
+        {
+          "name": "Verificar punto de parqueo",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const run = String(Date.now()) + String(Math.floor(Math.random() * 10000)).padStart(4, \"0\");",
+                  "pm.collectionVariables.set(\"E2E_CEDULA\", \"99\" + run);",
+                  "pm.collectionVariables.set(\"E2E_VEHICULO\", \"veh-apim-\" + run);",
+                  "pm.collectionVariables.set(\"E2E_CORREO\", \"apim-\" + run + \"@example.com\");",
+                  "pm.collectionVariables.set(\"E2E_REFERENCIA\", \"apim-\" + run);",
+                  "const fecha = new Intl.DateTimeFormat(\"es-CO\", {timeZone: \"America/Bogota\", year: \"numeric\", month: \"2-digit\"}).formatToParts(new Date());",
+                  "const anio = fecha.find(parte => parte.type === \"year\").value;",
+                  "const mes = fecha.find(parte => parte.type === \"month\").value;",
+                  "pm.collectionVariables.set(\"E2E_MES\", anio + \"-\" + mes);",
+                  "pm.collectionVariables.unset(\"E2E_VIAJE\");",
+                  "pm.collectionVariables.unset(\"E2E_SALDO_INICIAL\");",
+                  "pm.collectionVariables.unset(\"E2E_COBRO\");",
+                  "pm.collectionVariables.unset(\"E2E_SALDO_RESTANTE\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let pasoCorrecto = false;",
+                  "pm.test(\"Estado HTTP y respuesta\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.include.all.keys(\"permitida\", \"zonas\");",
+                  "    pm.expect(data.permitida).to.eql(true);",
+                  "    pm.expect(data.zonas.some(z => z.tipo === \"parqueo\")).to.eql(true);",
+                  "    pasoCorrecto = true;",
+                  "});",
+                  "if (!pasoCorrecto) pm.execution.setNextRequest(null);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{GATEWAY_URL}}/viajes/zonas/verificar?lat=4.7092&lng=-74.072",
+              "host": [
+                "{{GATEWAY_URL}}"
+              ],
+              "path": [
+                "viajes",
+                "zonas",
+                "verificar"
+              ],
+              "query": [
+                {
+                  "key": "lat",
+                  "value": "4.7092"
+                },
+                {
+                  "key": "lng",
+                  "value": "-74.072"
+                }
+              ]
+            },
+            "description": "",
+            "header": []
+          }
+        },
+        {
+          "name": "Crear usuario de prueba",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let pasoCorrecto = false;",
+                  "pm.test(\"Estado HTTP y respuesta\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([201]);",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.include.all.keys(\"cedula\", \"estado\");",
+                  "    pm.expect(data.cedula).to.eql(pm.variables.get(\"E2E_CEDULA\"));",
+                  "    pm.expect(data.estado).to.eql(\"activo\");",
+                  "    pasoCorrecto = true;",
+                  "});",
+                  "if (!pasoCorrecto) pm.execution.setNextRequest(null);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{GATEWAY_URL}}/cuentas/usuarios",
+              "host": [
+                "{{GATEWAY_URL}}"
+              ],
+              "path": [
+                "cuentas",
+                "usuarios"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cedula\": \"{{E2E_CEDULA}}\",\n  \"primerNombre\": \"Usuario\",\n  \"primerApellido\": \"Prueba\",\n  \"correo\": \"{{E2E_CORREO}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Crear vehículo de prueba",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let pasoCorrecto = false;",
+                  "pm.test(\"Estado HTTP y respuesta\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([201]);",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.include.all.keys(\"id\", \"estado\");",
+                  "    pm.expect(data.id).to.eql(pm.variables.get(\"E2E_VEHICULO\"));",
+                  "    pm.expect(data.estado).to.eql(\"disponible\");",
+                  "    pasoCorrecto = true;",
+                  "});",
+                  "if (!pasoCorrecto) pm.execution.setNextRequest(null);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{GATEWAY_URL}}/flota/vehiculos",
+              "host": [
+                "{{GATEWAY_URL}}"
+              ],
+              "path": [
+                "flota",
+                "vehiculos"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"{{E2E_VEHICULO}}\",\n  \"tipo\": \"bicicleta\",\n  \"bateriaPct\": 85,\n  \"estado\": \"disponible\",\n  \"ubicacion\": {\n    \"type\": \"Point\",\n    \"coordinates\": [\n      -74.07345,\n      4.711\n    ]\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Cargar saldo de prueba",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let pasoCorrecto = false;",
+                  "pm.test(\"Estado HTTP y respuesta\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([201]);",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.include.all.keys(\"tipo\", \"monto\", \"referencia\");",
+                  "    pm.expect(data.tipo).to.eql(\"recarga\");",
+                  "    pm.expect(data.monto).to.eql(20000);",
+                  "    pasoCorrecto = true;",
+                  "});",
+                  "if (!pasoCorrecto) pm.execution.setNextRequest(null);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{GATEWAY_URL}}/cuentas/usuarios/{{E2E_CEDULA}}/movimientos",
+              "host": [
+                "{{GATEWAY_URL}}"
+              ],
+              "path": [
+                "cuentas",
+                "usuarios",
+                "{{E2E_CEDULA}}",
+                "movimientos"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"recarga\",\n  \"monto\": 20000,\n  \"referencia\": \"{{E2E_REFERENCIA}}\",\n  \"descripcion\": \"Recarga de prueba sin Stripe\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Verificar saldo inicial",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let pasoCorrecto = false;",
+                  "pm.test(\"Estado HTTP y respuesta\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.include.all.keys(\"saldo\", \"moneda\");",
+                  "    pm.expect(data.saldo).to.eql(20000);",
+                  "    pm.expect(data.moneda).to.eql(\"COP\");",
+                  "    pm.collectionVariables.set(\"E2E_SALDO_INICIAL\", data.saldo);",
+                  "    pasoCorrecto = true;",
+                  "});",
+                  "if (!pasoCorrecto) pm.execution.setNextRequest(null);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{GATEWAY_URL}}/cuentas/usuarios/{{E2E_CEDULA}}/billetera",
+              "host": [
+                "{{GATEWAY_URL}}"
+              ],
+              "path": [
+                "cuentas",
+                "usuarios",
+                "{{E2E_CEDULA}}",
+                "billetera"
+              ]
+            },
+            "description": "",
+            "header": []
+          }
+        },
+        {
+          "name": "Iniciar viaje y guardar su ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let pasoCorrecto = false;",
+                  "pm.test(\"Estado HTTP y respuesta\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([201]);",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.include.all.keys(\"viaje\", \"vehiculo\");",
+                  "    pm.expect(data.viaje.id).to.be.a(\"number\");",
+                  "    pm.collectionVariables.set(\"E2E_VIAJE\", String(data.viaje.id));",
+                  "    pm.expect(data.viaje.estado).to.eql(\"iniciado\");",
+                  "    pm.expect(data.vehiculo.estado).to.eql(\"en_viaje\");",
+                  "    pasoCorrecto = true;",
+                  "});",
+                  "if (!pasoCorrecto) pm.execution.setNextRequest(null);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{GATEWAY_URL}}/viaje-mid/viajes/iniciar",
+              "host": [
+                "{{GATEWAY_URL}}"
+              ],
+              "path": [
+                "viaje-mid",
+                "viajes",
+                "iniciar"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuarioId\": \"{{E2E_CEDULA}}\",\n  \"vehiculoId\": \"{{E2E_VEHICULO}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Confirmar reserva en Flota",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let pasoCorrecto = false;",
+                  "pm.test(\"Estado HTTP y respuesta\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.include.all.keys(\"id\", \"estado\");",
+                  "    pm.expect(data.estado).to.eql(\"en_viaje\");",
+                  "    pasoCorrecto = true;",
+                  "});",
+                  "if (!pasoCorrecto) pm.execution.setNextRequest(null);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{GATEWAY_URL}}/flota/vehiculos/{{E2E_VEHICULO}}",
+              "host": [
+                "{{GATEWAY_URL}}"
+              ],
+              "path": [
+                "flota",
+                "vehiculos",
+                "{{E2E_VEHICULO}}"
+              ]
+            },
+            "description": "",
+            "header": []
+          }
+        },
+        {
+          "name": "Finalizar y verificar liquidación",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let pasoCorrecto = false;",
+                  "pm.test(\"Estado HTTP y respuesta\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.include.all.keys(\"viaje\", \"multa\", \"flota\", \"liquidacion\");",
+                  "    pm.expect(data.viaje.estado).to.eql(\"finalizado\");",
+                  "    pm.expect(data.multa).to.eql(false);",
+                  "    pm.expect(data.flota.actualizacion).to.eql(\"confirmada\");",
+                  "    pm.expect(data.liquidacion.estado).to.eql(\"liquidada\");",
+                  "    pm.expect(data.liquidacion.desglose.total).to.be.above(0);",
+                  "    pm.collectionVariables.set(\"E2E_COBRO\", data.liquidacion.desglose.total);",
+                  "    pm.collectionVariables.set(\"E2E_SALDO_RESTANTE\", data.liquidacion.desglose.saldoRestante);",
+                  "    pasoCorrecto = true;",
+                  "});",
+                  "if (!pasoCorrecto) pm.execution.setNextRequest(null);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{GATEWAY_URL}}/viaje-mid/viajes/{{E2E_VIAJE}}/finalizar",
+              "host": [
+                "{{GATEWAY_URL}}"
+              ],
+              "path": [
+                "viaje-mid",
+                "viajes",
+                "{{E2E_VIAJE}}",
+                "finalizar"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lat\": 4.7092,\n  \"lng\": -74.072\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Comprobar viaje persistido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let pasoCorrecto = false;",
+                  "pm.test(\"Estado HTTP y respuesta\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.include.all.keys(\"id\", \"estado\", \"destino\", \"zonaDestinoId\");",
+                  "    pm.expect(String(data.id)).to.eql(String(pm.variables.get(\"E2E_VIAJE\")));",
+                  "    pm.expect(data.estado).to.eql(\"finalizado\");",
+                  "    pm.expect(data.zonaDestinoId).to.eql(\"zona-parqueo-sur\");",
+                  "    pm.expect(data.destino.coordinates).to.eql([-74.072, 4.7092]);",
+                  "    pasoCorrecto = true;",
+                  "});",
+                  "if (!pasoCorrecto) pm.execution.setNextRequest(null);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{GATEWAY_URL}}/viajes/viajes/{{E2E_VIAJE}}",
+              "host": [
+                "{{GATEWAY_URL}}"
+              ],
+              "path": [
+                "viajes",
+                "viajes",
+                "{{E2E_VIAJE}}"
+              ]
+            },
+            "description": "",
+            "header": []
+          }
+        },
+        {
+          "name": "Comprobar vehículo liberado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let pasoCorrecto = false;",
+                  "pm.test(\"Estado HTTP y respuesta\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.include.all.keys(\"estado\", \"ubicacion\");",
+                  "    pm.expect(data.estado).to.eql(\"disponible\");",
+                  "    pm.expect(data.ubicacion.coordinates).to.eql([-74.072, 4.7092]);",
+                  "    pasoCorrecto = true;",
+                  "});",
+                  "if (!pasoCorrecto) pm.execution.setNextRequest(null);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{GATEWAY_URL}}/flota/vehiculos/{{E2E_VEHICULO}}",
+              "host": [
+                "{{GATEWAY_URL}}"
+              ],
+              "path": [
+                "flota",
+                "vehiculos",
+                "{{E2E_VEHICULO}}"
+              ]
+            },
+            "description": "",
+            "header": []
+          }
+        },
+        {
+          "name": "Comprobar saldo después del débito",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let pasoCorrecto = false;",
+                  "pm.test(\"Estado HTTP y respuesta\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.include.all.keys(\"saldo\", \"liquidacion_pendiente\");",
+                  "    const diferencia = Number(pm.variables.get(\"E2E_SALDO_INICIAL\")) - data.saldo;",
+                  "    pm.expect(diferencia).to.be.closeTo(Number(pm.variables.get(\"E2E_COBRO\")), 0.005);",
+                  "    pm.expect(data.saldo).to.eql(Number(pm.variables.get(\"E2E_SALDO_RESTANTE\")));",
+                  "    pm.expect(data.liquidacion_pendiente).to.eql(false);",
+                  "    pasoCorrecto = true;",
+                  "});",
+                  "if (!pasoCorrecto) pm.execution.setNextRequest(null);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{GATEWAY_URL}}/cuentas/usuarios/{{E2E_CEDULA}}/billetera",
+              "host": [
+                "{{GATEWAY_URL}}"
+              ],
+              "path": [
+                "cuentas",
+                "usuarios",
+                "{{E2E_CEDULA}}",
+                "billetera"
+              ]
+            },
+            "description": "",
+            "header": []
+          }
+        },
+        {
+          "name": "Comprobar movimiento de débito",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let pasoCorrecto = false;",
+                  "pm.test(\"Estado HTTP y respuesta\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.include.all.keys(\"datos\");",
+                  "    const cobro = Number(pm.variables.get(\"E2E_COBRO\"));",
+                  "    pm.expect(data.datos.some(item => item.tipo === \"debito\" && item.monto === cobro)).to.eql(true);",
+                  "    pasoCorrecto = true;",
+                  "});",
+                  "if (!pasoCorrecto) pm.execution.setNextRequest(null);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{GATEWAY_URL}}/cuentas/usuarios/{{E2E_CEDULA}}/movimientos?tipo=debito",
+              "host": [
+                "{{GATEWAY_URL}}"
+              ],
+              "path": [
+                "cuentas",
+                "usuarios",
+                "{{E2E_CEDULA}}",
+                "movimientos"
+              ],
+              "query": [
+                {
+                  "key": "tipo",
+                  "value": "debito"
+                }
+              ]
+            },
+            "description": "",
+            "header": []
+          }
+        },
+        {
+          "name": "Comprobar resumen del mes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let pasoCorrecto = false;",
+                  "pm.test(\"Estado HTTP y respuesta\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.include.all.keys(\"cantidadViajes\", \"gastoTotal\");",
+                  "    pm.expect(data.cantidadViajes).to.eql(1);",
+                  "    pm.expect(data.gastoTotal).to.eql(Number(pm.variables.get(\"E2E_COBRO\")));",
+                  "    pasoCorrecto = true;",
+                  "});",
+                  "if (!pasoCorrecto) pm.execution.setNextRequest(null);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{GATEWAY_URL}}/liquidacion/usuarios/{{E2E_CEDULA}}/resumen-gasto?mes={{E2E_MES}}",
+              "host": [
+                "{{GATEWAY_URL}}"
+              ],
+              "path": [
+                "liquidacion",
+                "usuarios",
+                "{{E2E_CEDULA}}",
+                "resumen-gasto"
+              ],
+              "query": [
+                {
+                  "key": "mes",
+                  "value": "{{E2E_MES}}"
+                }
+              ]
+            },
+            "description": "",
+            "header": []
+          }
+        },
+        {
+          "name": "Retirar vehículo de prueba",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let pasoCorrecto = false;",
+                  "pm.test(\"Estado HTTP y respuesta\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([204]);",
+                  "    pm.expect(pm.response.text()).to.eql(\"\");",
+                  "    pasoCorrecto = true;",
+                  "});",
+                  "if (!pasoCorrecto) pm.execution.setNextRequest(null);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{GATEWAY_URL}}/flota/vehiculos/{{E2E_VEHICULO}}",
+              "host": [
+                "{{GATEWAY_URL}}"
+              ],
+              "path": [
+                "flota",
+                "vehiculos",
+                "{{E2E_VEHICULO}}"
+              ]
+            },
+            "description": "",
+            "header": []
+          }
+        },
+        {
+          "name": "Desactivar usuario de prueba",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let pasoCorrecto = false;",
+                  "pm.test(\"Estado HTTP y respuesta\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([204]);",
+                  "    pm.expect(pm.response.text()).to.eql(\"\");",
+                  "    pasoCorrecto = true;",
+                  "});",
+                  "if (!pasoCorrecto) pm.execution.setNextRequest(null);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{GATEWAY_URL}}/cuentas/usuarios/{{E2E_CEDULA}}",
+              "host": [
+                "{{GATEWAY_URL}}"
+              ],
+              "path": [
+                "cuentas",
+                "usuarios",
+                "{{E2E_CEDULA}}"
+              ]
+            },
+            "description": "",
+            "header": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "Salud y token de referencia",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const raw = pm.request.body && pm.request.body.mode === \"raw\" ? pm.request.body.raw : \"\";",
+              "const headers = pm.request.headers.all().map(header => header.value).join(\" \");",
+              "const form = pm.request.body && pm.request.body.mode === \"urlencoded\"",
+              "    ? pm.request.body.urlencoded.all().map(field => field.value).join(\" \") : \"\";",
+              "const values = [pm.request.url.toString(), raw, headers, form].join(\" \");",
+              "const variables = [...values.matchAll(/{{([A-Z_]+)}}/g)].map(match => match[1]);",
+              "const missing = [...new Set(variables.filter(key => !String(pm.variables.get(key) ?? \"\").trim()))];",
+              "if (missing.length) {",
+              "    console.warn(\"Completa estas variables para enviar la petición\", missing.join(\", \"));",
+              "    pm.execution.skipRequest();",
+              "}"
+            ]
+          }
+        }
+      ],
+      "item": [
+        {
+          "name": "Estado de Viajes MID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado HTTP y respuesta\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.include.all.keys(\"status\", \"service\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{GATEWAY_URL}}/viaje-mid/health",
+              "host": [
+                "{{GATEWAY_URL}}"
+              ],
+              "path": [
+                "viaje-mid",
+                "health"
+              ]
+            },
+            "description": "El backend responde `status: \"UP\"` cuando se publica la operación. Resultado en Azure el 3 de diciembre de 2026: 404 de APIM.",
+            "header": []
+          }
+        },
+        {
+          "name": "Disponibilidad de Viajes MID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado HTTP y respuesta\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.include.all.keys(\"status\", \"service\", \"dependencies\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{GATEWAY_URL}}/viaje-mid/ready",
+              "host": [
+                "{{GATEWAY_URL}}"
+              ],
+              "path": [
+                "viaje-mid",
+                "ready"
+              ]
+            },
+            "description": "El backend informa `status: \"READY\"` y configuración de dependencias. Resultado en Azure el 3 de diciembre de 2026: 404 de APIM.",
+            "header": []
+          }
+        },
+        {
+          "name": "Estado de Cuentas MID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado HTTP y respuesta\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.include.all.keys(\"status\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{GATEWAY_URL}}/liquidacion/health",
+              "host": [
+                "{{GATEWAY_URL}}"
+              ],
+              "path": [
+                "liquidacion",
+                "health"
+              ]
+            },
+            "description": "El backend responde `status: \"UP\"` cuando se publica la operación. Resultado en Azure el 3 de diciembre de 2026: 404 de APIM.",
+            "header": []
+          }
+        },
+        {
+          "name": "Obtener token OAuth2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Estado HTTP y respuesta\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.include.all.keys(\"access_token\", \"token_type\", \"expires_in\", \"scope\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{GATEWAY_URL}}/token",
+              "host": [
+                "{{GATEWAY_URL}}"
+              ],
+              "path": [
+                "token"
+              ]
+            },
+            "description": "Si se habilita, devuelve el token para `Authorization: Bearer …`. Resultado en Azure el 3 de diciembre de 2026: Fuera del flujo actual.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "client_credentials",
+                  "type": "text"
+                },
+                {
+                  "key": "client_id",
+                  "value": "{{CLIENT_ID}}",
+                  "type": "text"
+                },
+                {
+                  "key": "client_secret",
+                  "value": "{{CLIENT_SECRET}}",
+                  "type": "text"
+                }
+              ]
+            },
+            "header": []
+          }
+        }
+      ]
+    }
+  ]
+}

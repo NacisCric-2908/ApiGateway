@@ -1,5 +1,7 @@
 # Rodar explicado fácil: empiece aquí
 
+Para probar el APIM con las rutas verificadas el 3 de diciembre de 2026, consulta el [README de Azure API Management y su colección de Postman](../apim/README.md).
+
 Esta carpeta explica **todo el clúster Rodar** (los tres equipos, el gateway y cómo se conectan) con palabras sencillas. No hace falta saber nada antes. Lea en orden; cada archivo se entiende solo.
 
 > Estado al **2 de diciembre de 2026**. Todo lo que dice "funciona" se probó contra lo que está desplegado en Azure (solo con consultas que no cambian datos).
